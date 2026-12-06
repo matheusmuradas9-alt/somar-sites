@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://copacabana.arataca1955.com.br/sitemap.xml
