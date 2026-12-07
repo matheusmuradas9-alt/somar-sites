@@ -316,7 +316,7 @@ document.getElementById('segs').innerHTML=LOJAS.map(([t,d,ls])=>`<div class="seg
 {const v=document.getElementById('vitrines');if(v&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){track('ViewContent',{content_name:'vitrines'});io.disconnect()}},{threshold:.3});io.observe(v)}}
 {const v=document.getElementById('hv'),b=document.getElementById('som');if(v&&b)b.addEventListener('click',()=>{v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}b.setAttribute('aria-pressed',String(!v.muted));b.textContent=v.muted?'🔇 Ativar som':'🔊 Som ligado';b.setAttribute('aria-label',v.muted?'Ativar som':'Desativar som');track('ViewContent',{content_name:'video_som'})})}
 const CRM_URL='https://c--7d5aec07-35a5-4065-aa43-33e08d8b6db8-prod.lovable.cloud/rest/v1/rpc/ingest_site_lead';
-const CRM_KEY='sb_publishable_fGD-v4KLCpyutEs75FAx8A_R2vFWCyz';
+const CRM_KEY='sb_publishable_fGD-v4KLCpyutEs75FAx8A_R2vFWCyz';const SB_URL='https://wyqbtqqtpkbtmjkcrlxf.supabase.co/rest/v1/rpc/lead_ingest',SB_KEY='sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE';function crmPost(o){try{fetch(SB_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:o.body}).catch(()=>{})}catch(e){}return fetch(CRM_URL,o)}
 const PROJECT_KEY='032a002cfa2348fda9d38cb34fc2d6a9a8f6f0f4b44345648bfa1c129b88ac83';
 const WA='5521959139064';
 const qs=new URLSearchParams(location.search);
@@ -361,7 +361,7 @@ async function finish(skip){
   extra:{form:'praia_lojista',segmento:data.seg,segmento_status:data.segStatus,lojas_fisicas:data.lojas,ecommerce:data.ecom,onde_vende:data.onde,instagram:data.ig,
    prioridade_locacao_90d:p1?'1':'0',prioridade_visita:p2?'1':'0',pulou_popup:skip?'1':'0',temperatura_site:temp,mql_site:mql,event_id:eid,fbp:ck('_fbp'),fbc:ck('_fbc')||(qs.get('fbclid')?'fb.1.'+Date.now()+'.'+qs.get('fbclid'):''),user_agent:navigator.userAgent.slice(0,300)}};
  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'])if(qs.get(k))payload[k]=qs.get(k).slice(0,250);
- try{await Promise.race([fetch(CRM_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:payload})}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{await Promise.race([crmPost({method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:payload})}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{gtag('event','conversion',{send_to:'AW-18618322209/EC5cCPi-rMcdEKGa9K1F'})}catch(e){}
  try{fetch('lead.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:data.nome,tel:data.tel,email:data.email,titulo:data.seg+' · '+mql,campos:{Segmento:data.seg,'Lojas físicas':lojasTxt[data.lojas],'E-commerce':data.ecom,'Onde vende':data.onde,Instagram:data.ig||'—',Prioridade:pri,Classe:mql,Temperatura:temp,Origem:qs.get('utm_source')||(qs.get('fbclid')?'Meta':document.referrer?'Referência':'Direto')}})})}catch(e){}
  track('Contact',{...cd,content_name:'praia_lojista_wpp'},eid+'_wpp');
