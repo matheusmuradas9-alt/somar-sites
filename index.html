@@ -8,6 +8,7 @@ new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-K7Z2FXRH');</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18618322209"></script><script>gtag('js',new Date());gtag('config','AW-18618322209');</script>
 <!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -361,6 +362,7 @@ async function finish(skip){
    prioridade_locacao_90d:p1?'1':'0',prioridade_visita:p2?'1':'0',pulou_popup:skip?'1':'0',temperatura_site:temp,mql_site:mql,event_id:eid,fbp:ck('_fbp'),fbc:ck('_fbc')||(qs.get('fbclid')?'fb.1.'+Date.now()+'.'+qs.get('fbclid'):''),user_agent:navigator.userAgent.slice(0,300)}};
  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'])if(qs.get(k))payload[k]=qs.get(k).slice(0,250);
  try{await Promise.race([fetch(CRM_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:payload})}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{gtag('event','conversion',{send_to:'AW-18618322209/EC5cCPi-rMcdEKGa9K1F'})}catch(e){}
  try{fetch('lead.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:data.nome,tel:data.tel,email:data.email,titulo:data.seg+' · '+mql,campos:{Segmento:data.seg,'Lojas físicas':lojasTxt[data.lojas],'E-commerce':data.ecom,'Onde vende':data.onde,Instagram:data.ig||'—',Prioridade:pri,Classe:mql,Temperatura:temp,Origem:qs.get('utm_source')||(qs.get('fbclid')?'Meta':document.referrer?'Referência':'Direto')}})})}catch(e){}
  track('Contact',{...cd,content_name:'praia_lojista_wpp'},eid+'_wpp');
  const msg=`Olá! Quero saber das lojas do Praia Shopping.\nNome: ${data.nome}\nWhatsApp: ${data.tel}\nE-mail: ${data.email}\nSegmento: ${data.seg}\nLojas físicas: ${lojasTxt[data.lojas]}\nE-commerce: ${data.ecom||'—'}\nOnde vende: ${data.onde||'—'}\nInstagram: ${data.ig||'—'}\nPrioridade: ${pri}`;
