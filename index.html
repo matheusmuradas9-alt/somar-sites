@@ -46,7 +46,8 @@ img{display:block;max-width:100%}a{color:inherit}
 .ghost.dark{color:var(--brown);border-color:var(--brown)}
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:var(--cream);overflow:hidden;background:var(--brown)}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+@media(min-width:900px){.hero>img.hbg{inset:auto;top:120px;right:max(22px,6vw);bottom:48px;width:auto;height:calc(100% - 168px);max-height:760px;aspect-ratio:4/5;box-shadow:0 20px 50px rgba(0,0,0,.35);z-index:1}.hero .sh{background:linear-gradient(90deg,#8f2620 0%,#b8322b 55%,#8f2620 100%)}.hero .in{max-width:58%}.top .seal{position:relative;z-index:3}}
 .hero .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(58,30,26,.35),rgba(184,50,43,.25) 40%,rgba(184,50,43,.88) 85%,#8f2620)}
 .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:28px max(22px,6vw);z-index:2}
 .top span{font-size:14px;font-weight:700;letter-spacing:.06em}
@@ -66,7 +67,8 @@ img{display:block;max-width:100%}a{color:inherit}
 .hist p.cap{font-family:'Alfa Slab One',serif;font-size:clamp(24px,3vw,34px);margin:24px 0 0}
 /* dish */
 .dish{position:relative;min-height:70svh;display:flex;align-items:flex-end;color:var(--cream);overflow:hidden}
-.dish img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dish picture,.dish img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dish{max-height:680px}
 .dish .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(58,30,26,.85),transparent 60%)}
 .dish h2{position:relative;font-size:clamp(36px,6vw,72px);padding:0 max(22px,6vw) 48px;max-width:16ch}
 /* links */
@@ -105,7 +107,8 @@ details.ord summary{cursor:pointer;list-style:none}details.ord summary::-webkit-
 /* location */
 .loc{background:var(--brown);color:var(--cream)}
 .loc .grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.loc .grid>img{width:100%;height:100%;min-height:340px;object-fit:cover}
+.loc .grid>img{width:100%;height:100%;max-height:640px;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%}
+@media(max-width:760px){.loc .grid>img{max-height:none;height:auto}}
 .loc .txt{padding:56px max(22px,5vw)}
 .loc h2{font-size:clamp(28px,3.6vw,44px);line-height:1.1}
 .loc .hrs{font-size:20px;font-weight:700;color:var(--yellow);margin:16px 0}
@@ -127,7 +130,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <main>
 <section class="hero">
-<img src="img/fachada-atual.jpg" alt="Fachada atual do Arataca, com mesas vermelhas sob o Edifício Camões" fetchpriority="high">
+<img class="hbg" src="img/fachada-4x5.webp" width="765" height="956" alt="Fachada atual do Arataca, com mesas vermelhas sob o Edifício Camões" fetchpriority="high">
 <div class="sh"></div>
 <div class="top"><span>COPACABANA · RIO DE JANEIRO</span><div class="seal"><small>DESDE 1955</small><b>71 ANOS</b><i>Mais que um restaurante, 71 anos fazendo parte da história do Rio.</i></div></div>
 <div class="in">
@@ -143,13 +146,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="hist fade" id="historia"><div class="w">
 <p class="kick">71 anos de Brasil profundo</p>
 <div class="pair">
-<figure><img src="img/fachada-historica.jpg" alt="Fachada histórica do restaurante Arataca" loading="lazy"><figcaption>1955</figcaption></figure>
-<figure><img src="img/fachada-atual.jpg" alt="Fachada do Arataca hoje" loading="lazy"><figcaption>HOJE</figcaption></figure>
+<figure><img src="img/historica-4x3.webp" width="765" height="573" alt="Fachada histórica do restaurante Arataca" loading="lazy"><figcaption>1955</figcaption></figure>
+<figure><img src="img/atual-4x3.webp" width="765" height="573" alt="Fachada do Arataca hoje" loading="lazy"><figcaption>HOJE</figcaption></figure>
 </div>
 <p class="cap">1955 → hoje. Mesmo endereço.</p>
 </div></section>
 
-<section class="dish fade" aria-label="Sabores do Pará"><img src="img/prato.jpg" alt="Prato paraense servido no Arataca" loading="lazy"><div class="sh"></div><h2 class="slab">Tacacá, maniçoba, pato no tucupi.</h2></section>
+<section class="dish fade" aria-label="Sabores do Pará"><picture><source media="(max-width:760px)" srcset="img/prato-4x5.webp" width="544" height="680"><img src="img/prato-16x9.webp" width="1208" height="680" alt="Prato paraense servido no Arataca" loading="lazy"></picture><div class="sh"></div><h2 class="slab">Tacacá, maniçoba, pato no tucupi.</h2></section>
 
 <section class="links fade"><div class="w">
 <a class="l" href="#cardapio"><small>01</small><span>Ver cardápio</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
@@ -175,7 +178,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div></section>
 
 <section class="loc fade">
-<div class="grid"><img src="img/panorama.jpg" alt="Vista da casa original do Arataca na Rua Domingos Ferreira" loading="lazy">
+<div class="grid"><img src="img/fachada-loc-4x5.webp" width="765" height="956" alt="Fachada do Arataca na Rua Domingos Ferreira, 41" loading="lazy">
 <div class="txt"><p class="kick">No meio de Copacabana</p><h2 class="slab">R. Domingos Ferreira, 41<br>Loja B · Copacabana</h2>
 <p class="hrs">Ter a dom · 11h às 22h</p>
 <p>Restaurante paraense em Copacabana, Rio de Janeiro. Delivery, encomendas e empório com tucupi, jambu e farinha. Entrega na Zona Sul, na Barra e em boa parte do Rio.</p>
