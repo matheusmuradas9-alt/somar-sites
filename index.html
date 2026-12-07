@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}(function(){var c=null;try{c=localStorage.getItem('ck_consent')}catch(e){}var g=c==='denied'?'denied':'granted';gtag('consent','default',{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,wait_for_update:300});window.__ckDenied=c==='denied'})();</script>
 <!-- Google Tag Manager -->
 <script>window.dataLayer=window.dataLayer||[];(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -26,7 +27,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Arataca","url":"https://copacabana.arataca1955.com.br/","telephone":"+55-21-97149-9387","description":"Restaurante de comida típica do Pará e da Amazônia, em Copacabana desde 1955, sob o Edifício Camões.","servesCuisine":["Paraense","Amazônica","Brasileira"],"address":{"@type":"PostalAddress","streetAddress":"Rua Domingos Ferreira, 41, Loja B, Copacabana","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"},"openingHours":"Tu-Su 11:00-22:00","hasMenu":"https://copacabana.arataca1955.com.br/cardapio-arataca.pdf","sameAs":["https://www.instagram.com/arataca1955/"]}</script>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','1664472067876376');fbq('track','PageView');
+if(window.__ckDenied)fbq('consent','revoke');fbq('init','1664472067876376');fbq('track','PageView');
 function track(ev,d,id){try{window.dataLayer.push(Object.assign({event:'meta_'+ev},d||{}))}catch(e){}try{if(window.fbq)fbq('track',ev,d||{},id?{eventID:id}:undefined)}catch(e){}}
 function trackC(ev,d,id){try{window.dataLayer.push(Object.assign({event:'meta_'+ev},d||{}))}catch(e){}try{if(window.fbq)fbq('trackCustom',ev,d||{},id?{eventID:id}:undefined)}catch(e){}}
 </script>
@@ -115,7 +116,7 @@ footer{background:#2a1512;color:var(--cream);text-align:center;padding:28px 22px
 .fixo{position:fixed;right:16px;bottom:16px;z-index:20;border-radius:999px;min-height:54px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 @media(max-width:760px){.seal{width:118px;height:118px}.seal b{font-size:20px}.seal i{display:none}.pair{grid-template-columns:1fr}.loc .grid,.mapas{grid-template-columns:1fr}.acts .btn{width:100%}.top span{max-width:50%}}
 @media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}}
-</style>
+#ckb{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;background:#fff;color:#222;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}#ckb p{margin:0 0 12px}#ckb a{color:inherit}#ckb .r{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#ckb button{border:0;border-radius:999px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer}#ckb .ok{background:#222;color:#fff}#ckb .no{background:#eee;color:#222}</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -230,5 +231,7 @@ document.getElementById('ord').addEventListener('toggle',e=>{if(e.target.open)tr
 go.addEventListener('click',()=>{const s=sel();if(!s.length)return;const id=eid(),t=s.reduce((a,i)=>a+i.p*i.q,0);track('InitiateCheckout',{value:t/100,currency:'BRL',num_items:s.reduce((a,i)=>a+i.q,0)},id+'_pedido');track('Contact',{content_name:'whatsapp_pedido'},id+'_wpp');crm('whatsapp_click',{origem:'pedido_montado',event_id:id,valor:String(t/100),itens:s.map(i=>i.q+'x '+i.n).join('; ').slice(0,1500)},'Pedido montado no site: '+brl(t))});
 }
 </script>
+<div id="ckb" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden><p>Usamos cookies para medir visitas e melhorar anúncios. Você pode recusar. <a href="privacidade.html">Política de privacidade</a>.</p><div class="r"><button class="no" type="button">Recusar</button><button class="ok" type="button">Aceitar</button></div></div>
+<script>(function(){var b=document.getElementById('ckb'),c=null;try{c=localStorage.getItem('ck_consent')}catch(e){}if(c)return;b.hidden=false;function set(v){try{localStorage.setItem('ck_consent',v)}catch(e){}var g=v==='granted'?'granted':'denied';gtag('consent','update',{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g});try{if(window.fbq)fbq('consent',v==='granted'?'grant':'revoke')}catch(e){}b.hidden=true}b.querySelector('.ok').onclick=function(){set('granted')};b.querySelector('.no').onclick=function(){set('denied')}})();</script>
 </body>
 </html>
