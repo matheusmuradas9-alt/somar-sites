@@ -195,12 +195,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <p style="color:#c8d3e6;max-width:56ch">Conte o básico. Um sócio lê, cruza com os dados do seu mercado e responde. Sem compromisso. Seus dados ficam só com a SOMAR.</p>
 <form class="fbox" id="f" novalidate>
 <label>Nome<input name="nome" autocomplete="name" required maxlength="100"></label>
-<label>Empresa<input name="empresa" autocomplete="organization" maxlength="120"></label>
-<label>Site ou Instagram<input name="site" maxlength="200" placeholder="@suamarca ou site.com.br"></label>
+<label>Empresa<input name="empresa" autocomplete="organization" required maxlength="120"></label>
+<label>Site ou Instagram <span style="opacity:.6;font-weight:400">(opcional)</span><input name="site" maxlength="200" placeholder="@suamarca ou site.com.br"></label>
 <label>WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required maxlength="16"></label>
-<label class="full">E-mail<input name="email" type="email" autocomplete="email" maxlength="160"></label>
-<label class="full">Faturamento mensal aproximado<select name="fat"><option value="">Escolha</option><option>Até R$ 50 mil</option><option>De R$ 50 mil a R$ 200 mil</option><option>De R$ 200 mil a R$ 1 milhão</option><option>Acima de R$ 1 milhão</option><option>Prefiro não dizer</option></select></label>
-<label class="full">Qual é o seu maior desafio hoje?<textarea name="desafio" maxlength="1000"></textarea></label>
+<label class="full">E-mail<input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+<label class="full">Faturamento mensal aproximado<select name="fat" required><option value="">Escolha</option><option>Até R$ 50 mil</option><option>De R$ 50 mil a R$ 200 mil</option><option>De R$ 200 mil a R$ 1 milhão</option><option>Acima de R$ 1 milhão</option><option>Prefiro não dizer</option></select></label>
+<label class="full">Qual é o seu maior desafio hoje? <span style="opacity:.6;font-weight:400">(opcional)</span><textarea name="desafio" maxlength="1000"></textarea></label>
 <p class="err" id="err" role="alert"></p>
 <button class="btn b1" type="submit">Quero meu raio-x</button>
 </form>
@@ -224,14 +224,16 @@ f.addEventListener('submit',async e=>{
  const nome=f.nome.value.trim(),tel=f.tel.value.replace(/\D/g,''),email=f.email.value.trim();
  if(!nome){err.textContent='Informe seu nome.';return}
  if(!/^[1-9]\d{9,10}$/.test(tel)){err.textContent='Informe um WhatsApp com DDD.';return}
- if(email&&!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Confira o e-mail.';return}
+ if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Informe um e-mail válido.';return}
  const fat=f.fat.value,empresa=f.empresa.value.trim(),site=f.site.value.trim(),desafio=f.desafio.value.trim();
+ if(!empresa){err.textContent='Informe o nome da empresa.';return}
+ if(!fat){err.textContent='Escolha a faixa de faturamento.';return}
  const p={project_key:PROJECT_KEY,event:'form_submit',name:nome,phone:tel,email,company:empresa||site||nome,page_url:location.href.split('#')[0],
   message:`Empresa: ${empresa||'—'} | Site/IG: ${site||'—'} | Faturamento: ${fat||'—'} | Desafio: ${desafio||'—'}`.slice(0,1000),
   extra:{form:'somar_raio_x',empresa,site,faturamento:fat,desafio:desafio.slice(0,1000),user_agent:navigator.userAgent.slice(0,300)}};
  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'])if(qs.get(k))p[k]=qs.get(k).slice(0,250);
  const b=f.querySelector('button');b.disabled=true;
- try{const r=await fetch(CRM_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:p})});if(!r.ok)throw 0;try{window.dataLayer.push({event:'generate_lead',form:'somar_raio_x'})}catch(e){}f.hidden=true;document.getElementById('ok').hidden=false}
+ try{const r=await fetch(CRM_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:p})});if(!r.ok)throw 0;try{fetch('lead.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,tel,email,titulo:(empresa||nome)+' · '+(fat||'—'),campos:{Empresa:empresa,'Site/IG':site||'—',Faturamento:fat,Desafio:desafio||'—',Origem:qs.get('utm_source')||(qs.get('fbclid')?'Meta':document.referrer?'Referência':'Direto')}})})}catch(e){}try{window.dataLayer.push({event:'generate_lead',form:'somar_raio_x'})}catch(e){}f.hidden=true;document.getElementById('ok').hidden=false}
  catch(x){err.textContent='Não foi possível enviar agora. Tente de novo em instantes.';b.disabled=false}
 });
 }
