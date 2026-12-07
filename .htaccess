@@ -12,3 +12,6 @@ Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 <Files "lead-config.php">
   Require all denied
 </Files>
+<Files "wa-config.php">
+  Require all denied
+</Files>
