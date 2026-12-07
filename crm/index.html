@@ -1,54 +1,176 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Conversas · SOMAR CRM</title>
+<meta name="robots" content="noindex,nofollow"><title>SOMAR CRM</title>
 <style>
-:root{--navy:#0A1A33;--deep:#06102b;--orla:#8ECDF0;--bruma:#E4F3FB;--gold:#d6a52b;--ink:#1d2433;--line:#e3e8ef}
+:root{--navy:#0A1A33;--orla:#8ECDF0;--bruma:#E4F3FB;--ink:#1d2433;--mute:#5b6576;--line:#e3e8ef;--ok:#1f8f4e;--hot:#d9480f}
 *{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:#f4f6f9;height:100svh;display:flex;flex-direction:column}
-header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}header b{letter-spacing:.08em}header select,header button{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;font:inherit}header button{margin-left:0}
-main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
-#list{border-right:1px solid var(--line);overflow:auto;background:#fff}
-.c{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 14px;cursor:pointer;font:inherit}.c:hover,.c.on{background:var(--bruma)}
-.c .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}.c .p{color:#5b6576;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.c .u{background:#25D366;color:#fff;border-radius:10px;font-size:12px;padding:0 7px}.c time{font-weight:400;color:#7b8494;font-size:12px}
-#conv{display:flex;flex-direction:column;min-height:0}#top{padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:center}#top a{color:var(--navy);font-size:13px}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}header b{letter-spacing:.08em;margin-right:6px}
+header nav{display:flex;gap:4px}header nav button,header .hb{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px}
+header nav button.on{background:#fff;color:var(--navy)}header select{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;margin-left:auto}header select option{color:#000}
+.view{flex:1;min-height:0;display:none}.view.on{display:flex}
+/* conversas */
+#v-chat{display:grid;grid-template-columns:320px 1fr 300px}#v-chat:not(.on){display:none}
+#list{border-right:1px solid var(--line);overflow:auto;background:#fff}#list .srch{position:sticky;top:0;background:#fff;padding:8px;border-bottom:1px solid var(--line)}#list .srch input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
+.c{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:11px 14px}.c:hover,.c.on{background:var(--bruma)}
+.c .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}.c .p{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.c .u{background:#25D366;color:#fff;border-radius:10px;font-size:12px;padding:0 7px}.c time{font-weight:400;color:#7b8494;font-size:12px}.c .st{font-size:11px;color:var(--navy);background:var(--bruma);border-radius:6px;padding:1px 6px;font-weight:500}
+#conv{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}#top{padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:center}
 #msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:#efeae2}
-.m{max-width:72%;padding:8px 10px;border-radius:10px;background:#fff;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}.m.out{align-self:flex-end;background:#d9fdd3}.m small{display:block;text-align:right;color:#7b8494;font-size:11px;margin-top:3px}.m.err{background:#ffe1e1}
-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}textarea{flex:1;resize:none;height:44px;max-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}form button:disabled{opacity:.5}
+.m{max-width:75%;padding:8px 10px;border-radius:10px;background:#fff;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}.m.out{align-self:flex-end;background:#d9fdd3}.m small{display:block;text-align:right;color:#7b8494;font-size:11px;margin-top:3px}.m.err{background:#ffe1e1}
+#comp{border-top:1px solid var(--line);background:#fff}#comp form{display:flex;gap:8px;padding:10px}#comp textarea{flex:1;resize:vertical;min-height:46px;max-height:220px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600}.btn:disabled{opacity:.5}.btn.l{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.s{padding:5px 10px;font-size:13px;border-radius:8px}
+#qr{display:none;max-height:260px;overflow:auto;border-bottom:1px solid var(--line);padding:8px;background:#fafbfd}#qr.on{display:block}#qr input{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+#qr button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px}#qr button:hover{background:var(--bruma)}#qr button span{color:var(--mute);font-size:12px;margin-left:6px}
+.vars{font-size:12px;color:#8a5a00;padding:0 10px 8px}
 .warn{background:#fff6dd;color:#6b5200;font-size:13px;padding:8px 14px;border-top:1px solid #f0e2b0}
-#login{max-width:380px;margin:12vh auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}#login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:10px 0}#login button{width:100%;padding:12px;background:var(--navy);color:#fff;border:0;border-radius:10px;font:inherit;font-weight:600}
-.empty{margin:auto;color:#7b8494;text-align:center;padding:30px}#back{display:none}
-@media(max-width:760px){main{grid-template-columns:1fr}main.open #list{display:none}main:not(.open) #conv{display:none}#back{display:inline-block;background:none;border:0;font-size:22px;cursor:pointer}}
+#lead{overflow:auto;background:#fff;padding:14px}#lead h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.f{display:block;margin:6px 0}.f span{display:block;font-size:12px;color:var(--mute)}.f input,.f select,.f textarea{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px}
+.kv{font-size:13px;color:var(--mute)}.kv b{color:var(--ink);font-weight:500}.ev{font-size:12px;color:var(--mute);border-left:2px solid var(--line);padding:2px 0 2px 8px;margin:4px 0}
+.tag{display:inline-block;background:var(--bruma);color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px}
+/* funil */
+#v-pipe{overflow:auto;padding:12px;gap:12px;align-items:flex-start}
+.col{background:#eaeef3;border-radius:12px;min-width:250px;width:250px;display:flex;flex-direction:column;max-height:100%}.col h3{margin:0;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between}.col .cards{padding:0 8px 8px;overflow:auto;min-height:40px;display:flex;flex-direction:column;gap:6px}.col.drop{outline:2px dashed var(--navy)}
+.card{background:#fff;border-radius:10px;padding:9px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;font-size:14px}.card .s{color:var(--mute);font-size:12px;margin-top:2px}.card .hot{color:var(--hot);font-weight:600}
+/* equipe */
+#v-team{padding:20px;overflow:auto;flex-direction:column;align-items:flex-start}#v-team table{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;min-width:min(760px,100%)}#v-team td,#v-team th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.box{background:#fff;border-radius:12px;padding:16px;margin:14px 0;max-width:760px;width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row .f{flex:1;min-width:160px}
+#login{max-width:380px;margin:12vh auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}#login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:10px 0}#login button{width:100%;padding:12px}
+.empty{margin:auto;color:#7b8494;text-align:center;padding:30px}.back{display:none;background:none;border:0;font-size:22px}
+dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:94vw}dialog .in{padding:18px}dialog::backdrop{background:rgba(10,26,51,.45)}
+@media(max-width:1100px){#v-chat{grid-template-columns:300px 1fr}#lead{display:none}#v-chat.lead #lead{display:block;position:fixed;inset:60px 0 0 auto;width:min(360px,100vw);box-shadow:-8px 0 30px rgba(0,0,0,.15);z-index:5}}
+@media(max-width:760px){#v-chat{grid-template-columns:1fr}#v-chat.open #list{display:none}#v-chat:not(.open) #conv{display:none}.back{display:inline-block}}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://wyqbtqqtpkbtmjkcrlxf.supabase.co','sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE');
 const BIZ={praia:'Praia Shopping',angra:'Casa Amarela',arataca:'Arataca',somar:'SOMAR'};
-const $=s=>document.querySelector(s),esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-let biz=localStorage.getItem('crm_biz')||'praia',cur=null,contacts=[];
-async function boot(){const {data:{session}}=await sb.auth.getSession();session?shell():login()}
-function login(msg){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM · Conversas</b><p style="color:#5b6576">Entre com seu e-mail de acesso. Você recebe um link para entrar.</p><input id="em" type="email" placeholder="seu@email.com" autocomplete="email"><button id="go">Enviar link</button><p id="lm" style="color:#5b6576;font-size:14px">${msg||''}</p></div>`;
- $('#go').onclick=async()=>{const email=$('#em').value.trim();if(!email)return;$('#go').disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$('#lm').textContent=error?'Não foi possível: '+error.message:'Pronto! Abra o link que enviamos para '+email+'.';$('#go').disabled=false}}
-function shell(){$('#app').outerHTML=`<header><button id="back" aria-label="Voltar">←</button><b>CONVERSAS</b><select id="biz">${Object.entries(BIZ).map(([k,v])=>`<option value="${k}" ${k===biz?'selected':''}>${v}</option>`).join('')}</select><button id="out">Sair</button></header><main id="main"><div id="list"></div><section id="conv"><div class="empty">Escolha uma conversa.</div></section></main>`;
- $('#biz').onchange=e=>{biz=e.target.value;localStorage.setItem('crm_biz',biz);cur=null;$('#main').classList.remove('open');$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';loadList()};
- $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#back').onclick=()=>{$('#main').classList.remove('open');cur=null};
- loadList();
- sb.channel('wa').on('postgres_changes',{event:'*',schema:'public',table:'wa_messages'},p=>{const r=p.new||{};if(r.business!==biz)return;loadList();if(cur&&r.wa_id===cur)loadConv()}).subscribe();
- setInterval(()=>{if(cur)sb.rpc('wa_sync').then(()=>loadConv())},15000)}
-async function loadList(){const {data,error}=await sb.from('wa_contacts').select('*').eq('business',biz).order('last_msg_at',{ascending:false}).limit(300);
- if(error){$('#list').innerHTML=`<div class="empty">Sem acesso (${esc(error.message)}).</div>`;return}
- contacts=data;$('#list').innerHTML=data.length?data.map(c=>`<button class="c ${c.wa_id===cur?'on':''}" data-w="${c.wa_id}"><div class="n"><span>${esc(c.name||('+'+c.wa_id))}</span><span>${c.unread?`<span class="u">${c.unread}</span> `:''}<time>${c.last_msg_at?fmt(c.last_msg_at):''}</time></span></div><div class="p">${esc(c.last_body)}</div></button>`).join(''):'<div class="empty">Nenhuma conversa ainda.</div>';
- document.querySelectorAll('.c').forEach(b=>b.onclick=()=>open(b.dataset.w))}
-async function open(w){cur=w;$('#main').classList.add('open');const c=contacts.find(x=>x.wa_id===w)||{};
- $('#conv').innerHTML=`<div id="top"><b>${esc(c.name||'+'+w)}</b><span style="color:#7b8494">+${esc(w)}</span></div><div id="msgs"></div><div class="warn" id="win" hidden></div><form id="f"><textarea id="t" placeholder="Escreva uma mensagem" required></textarea><button>Enviar</button></form>`;
- $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
- $('#f').onsubmit=async e=>{e.preventDefault();const body=$('#t').value.trim();if(!body)return;const btn=$('#f button');btn.disabled=true;const {error}=await sb.rpc('wa_send',{p_business:biz,p_to:w,p_body:body});btn.disabled=false;if(error){alertBox(error.message);return}$('#t').value='';loadConv();setTimeout(()=>sb.rpc('wa_sync').then(loadConv),2500)};
- if(c.unread){await sb.from('wa_contacts').update({unread:0}).eq('business',biz).eq('wa_id',w);loadList()}
- loadConv()}
+const ROLE={admin:'Administrador',atendente:'Atendente',leitura:'Só leitura'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+let me=null,biz=localStorage.getItem('crm_biz')||'praia',view=localStorage.getItem('crm_view')||'chat',cur=null,contacts=[],leads=[],stages=[],qrs=[];
+const can=w=>me&&(!me.businesses||me.businesses.includes(biz))&&(!w||me.role!=='leitura');
+
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session)return login();
+ const {data}=await sb.rpc('crm_me');me=data&&data.email?data:null;
+ if(!me){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM</b><p>O e-mail <b>${esc(session.user.email)}</b> ainda não tem acesso. Peça a um administrador para te convidar.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button></div>`;return}
+ if(me.businesses&&!me.businesses.includes(biz))biz=me.businesses[0];shell()}
+function login(msg){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM</b><p style="color:#5b6576">Entre com o e-mail em que você foi convidado. Você recebe um link para entrar.</p><input id="em" type="email" placeholder="seu@email.com" autocomplete="email"><button class="btn" id="go">Enviar link</button><p id="lm" style="color:#5b6576;font-size:14px">${msg||''}</p></div>`;
+ $('#go').onclick=async()=>{const email=$('#em').value.trim().toLowerCase();if(!email)return;$('#go').disabled=true;
+  const {data:ok}=await sb.rpc('crm_is_invited',{p_email:email});
+  if(!ok){$('#lm').textContent='Esse e-mail ainda não foi convidado.';$('#go').disabled=false;return}
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  $('#lm').textContent=error?'Não foi possível: '+error.message:'Pronto! Abra o link que enviamos para '+email+'.';$('#go').disabled=false}}
+
+function shell(){const bizOpts=Object.entries(BIZ).filter(([k])=>!me.businesses||me.businesses.includes(k));
+ $('#app').outerHTML=`<header><b>SOMAR CRM</b><nav><button data-v="chat">Conversas</button><button data-v="pipe">Funil</button>${me.role==='admin'?'<button data-v="team">Equipe</button>':''}</nav>
+ <select id="biz">${bizOpts.map(([k,v])=>`<option value="${k}" ${k===biz?'selected':''}>${v}</option>`).join('')}</select><button class="hb" id="rf" title="Atualizar">↻</button><button class="hb" id="out">Sair</button></header>
+ <section class="view" id="v-chat"><div id="list"></div><section id="conv"><div class="empty">Escolha uma conversa.</div></section><aside id="lead"><div class="empty">O lead aparece aqui.</div></aside></section>
+ <section class="view" id="v-pipe"></section><section class="view" id="v-team"></section><dialog id="dlg"><div class="in" id="dlgin"></div></dialog>`;
+ $$('header nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+ $('#biz').onchange=e=>{biz=e.target.value;localStorage.setItem('crm_biz',biz);cur=null;$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';$('#lead').innerHTML='';reload()};
+ $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#rf').onclick=reload;
+ sb.channel('crm').on('postgres_changes',{event:'*',schema:'public',table:'wa_messages'},p=>{const r=p.new||{};if(r.business!==biz)return;loadList();if(cur&&r.wa_id===cur)loadConv()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'crm_leads'},p=>{if((p.new||p.old||{}).business===biz)loadLeads().then(()=>{if(view==='pipe')renderPipe();if(view==='chat'){renderList();if(cur)renderLead()}})}).subscribe();
+ setInterval(()=>{if(cur)sb.rpc('wa_sync').then(()=>loadConv())},15000);
+ go(view==='team'&&me.role!=='admin'?'chat':view)}
+function go(v){view=v;localStorage.setItem('crm_view',v);$$('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));reload()}
+async function reload(){await Promise.all([loadStages(),loadLeads(),loadQR()]);if(view==='chat'){await loadList();if(cur){loadConv();renderLead()}}else if(view==='pipe')renderPipe();else if(view==='team')renderTeam()}
+async function loadStages(){const {data}=await sb.from('crm_stages').select('*').eq('business',biz).order('position');stages=data||[]}
+async function loadLeads(){const {data}=await sb.from('crm_leads').select('*').eq('business',biz).order('updated_at',{ascending:false}).limit(1000);leads=data||[]}
+async function loadQR(){const {data}=await sb.from('crm_quick_replies').select('*').eq('business',biz).order('position');qrs=data||[]}
+const stName=id=>(stages.find(s=>s.id===id)||{}).name||'—';const leadOf=w=>leads.find(l=>l.wa_id===w);
+
+/* ---------- conversas ---------- */
+async function loadList(){const {data,error}=await sb.from('wa_contacts').select('*').eq('business',biz).order('last_msg_at',{ascending:false}).limit(400);
+ if(error){$('#list').innerHTML=`<div class="empty">Sem acesso (${esc(error.message)}).</div>`;return}contacts=data;renderList()}
+function renderList(){const q=($('#lsq')||{}).value||'';const f=contacts.filter(c=>!q||((c.name||'')+c.wa_id+(leadOf(c.wa_id)||{}).company).toLowerCase().includes(q.toLowerCase()));
+ $('#list').innerHTML=`<div class="srch"><input id="lsq" placeholder="Buscar conversa" value="${esc(q)}"></div>`+(f.length?f.map(c=>{const l=leadOf(c.wa_id);return`<button class="c ${c.wa_id===cur?'on':''}" data-w="${c.wa_id}"><div class="n"><span>${esc((l&&l.name)||c.name||('+'+c.wa_id))}</span><span>${c.unread?`<span class="u">${c.unread}</span> `:''}<time>${fmt(c.last_msg_at)}</time></span></div><div class="p">${l?`<span class="st">${esc(stName(l.stage_id))}</span> `:''}${esc(c.last_body)}</div></button>`}).join(''):'<div class="empty">Nenhuma conversa ainda.</div>');
+ const i=$('#lsq');i.oninput=()=>{renderList();const j=$('#lsq');j.focus();j.setSelectionRange(j.value.length,j.value.length)};$$('.c').forEach(b=>b.onclick=()=>open(b.dataset.w))}
+async function open(w){cur=w;$('#v-chat').classList.add('open');const c=contacts.find(x=>x.wa_id===w)||{};const l=leadOf(w);
+ $('#conv').innerHTML=`<div id="top"><button class="back" onclick="$('#v-chat').classList.remove('open');cur=null">←</button><b>${esc((l&&l.name)||c.name||'+'+w)}</b><span style="color:#7b8494">+${esc(w)}</span><button class="btn l s" style="margin-left:auto" onclick="$('#v-chat').classList.toggle('lead')">Lead</button></div><div id="msgs"></div><div class="warn" id="win" hidden></div>
+ <div id="comp"><div id="qr"><input id="qrq" placeholder="Buscar resposta (ex.: c1, pix, abertura)"><div id="qrl"></div></div>${can(true)?`<form id="f"><button type="button" class="btn l" id="qrb" title="Respostas rápidas do fluxo">⚡</button><textarea id="t" placeholder="Escreva, ou use ⚡ para as respostas do fluxo. Linha com --- separa mensagens."></textarea><button class="btn">Enviar</button></form><div class="vars" id="vars"></div>`:'<div class="warn">Acesso só de leitura.</div>'}</div>`;
+ if(can(true)){const t=$('#t');t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};t.oninput=checkVars;
+  $('#qrb').onclick=()=>{$('#qr').classList.toggle('on');renderQR();$('#qrq').focus()};$('#qrq').oninput=renderQR;
+  $('#f').onsubmit=async e=>{e.preventDefault();const body=$('#t').value.trim();if(!body)return;const left=body.match(/\{[a-z_0-9]+\}/g);
+   if(left&&!confirm('Ainda tem campo para preencher: '+[...new Set(left)].join(', ')+'. Enviar assim mesmo?'))return;
+   const parts=body.split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean);const btn=$('#f .btn:last-child');btn.disabled=true;
+   for(let i=0;i<parts.length;i++){const {error}=await sb.rpc('wa_send',{p_business:biz,p_to:w,p_body:parts[i]});if(error){alertBox(error.message);break}if(i<parts.length-1)await new Promise(r=>setTimeout(r,2500))}
+   btn.disabled=false;$('#t').value='';checkVars();loadConv();setTimeout(()=>sb.rpc('wa_sync').then(loadConv),2500)}}
+ if(c.unread){await sb.from('wa_contacts').update({unread:0}).eq('business',biz).eq('wa_id',w);loadList()}else renderList();
+ loadConv();renderLead()}
+function renderQR(){const q=($('#qrq').value||'').toLowerCase();const l=leadOf(cur)||{};
+ $('#qrl').innerHTML=qrs.filter(r=>!q||(r.code+' '+r.title+' '+r.body).toLowerCase().includes(q)).map(r=>`<button data-id="${r.id}"><b>/${esc(r.code)}</b> ${esc(r.title)}<span>${esc(r.body.replace(/\n/g,' ').slice(0,70))}…</span></button>`).join('')||'<div class="empty">Nada encontrado.</div>';
+ $$('#qrl button').forEach(b=>b.onclick=()=>{const r=qrs.find(x=>x.id==b.dataset.id);let s=r.body;const first=(l.name||'').split(' ')[0];
+  const map={nome:first,marca:l.company,segmento:l.segment,...(l.fields||{})};for(const[k,v]of Object.entries(map))if(v)s=s.split('{'+k+'}').join(v);
+  const t=$('#t');t.value=t.value?t.value+'\n---\n'+s:s;$('#qr').classList.remove('on');t.focus();checkVars()})}
+function checkVars(){const t=$('#t');if(!t)return;const v=[...new Set(t.value.match(/\{[a-z_0-9]+\}/g)||[])];$('#vars').textContent=v.length?'Falta preencher: '+v.join(' '):''}
 function alertBox(m){const w=$('#win');w.hidden=false;w.textContent=m}
-async function loadConv(){if(!cur)return;const {data}=await sb.from('wa_messages').select('direction,body,ts,status').eq('business',biz).eq('wa_id',cur).order('ts').limit(500);
- const box=$('#msgs');if(!box)return;box.innerHTML=(data||[]).map(m=>`<div class="m ${m.direction} ${String(m.status).startsWith('erro')?'err':''}">${esc(m.body)}<small>${fmt(m.ts)}${m.direction==='out'?' · '+esc(m.status||''):''}</small></div>`).join('');box.scrollTop=box.scrollHeight;
- const c=contacts.find(x=>x.wa_id===cur);const w=$('#win');if(c&&c.last_in_at&&Date.now()-new Date(c.last_in_at)>864e5){w.hidden=false;w.textContent='Mais de 24 h desde a última mensagem do cliente: o WhatsApp só aceita mensagem livre dentro de 24 h. Fora disso, precisa de modelo aprovado.'}else if(w&&w.textContent.startsWith('Mais de 24'))w.hidden=true}
-sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&$('#login'))location.replace(location.pathname)});
+async function loadConv(){if(!cur)return;const {data}=await sb.from('wa_messages').select('direction,body,ts,status,sent_by').eq('business',biz).eq('wa_id',cur).order('ts').limit(500);
+ const box=$('#msgs');if(!box)return;box.innerHTML=(data||[]).map(m=>`<div class="m ${m.direction} ${String(m.status).startsWith('erro')?'err':''}">${esc(m.body)}<small>${fmt(m.ts)}${m.direction==='out'?' · '+esc(m.status||'')+(m.sent_by?' · '+esc(m.sent_by.split('@')[0]):''):''}</small></div>`).join('');box.scrollTop=box.scrollHeight;
+ const c=contacts.find(x=>x.wa_id===cur);const w=$('#win');if(c&&c.last_in_at&&Date.now()-new Date(c.last_in_at)>864e5){w.hidden=false;w.textContent='Mais de 24 h desde a última mensagem do cliente: o WhatsApp só aceita mensagem livre dentro de 24 h. Fora disso, só modelo aprovado.'}else if(w&&w.textContent.startsWith('Mais de 24'))w.hidden=true}
+
+/* ---------- painel do lead ---------- */
+async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id===id):leadOf(cur);
+ if(!l){box.innerHTML=cur&&can(true)?`<div class="empty">Sem lead para este contato.<br><br><button class="btn s" id="mk">Criar lead</button></div>`:'<div class="empty">—</div>';
+  if($('#mk'))$('#mk').onclick=async()=>{const c=contacts.find(x=>x.wa_id===cur)||{};await sb.from('crm_leads').insert({business:biz,wa_id:cur,name:c.name,phone:'+'+cur,stage_id:stages[0]&&stages[0].id,origem:'WhatsApp'});await loadLeads();renderLead()};return}
+ const ro=can(true)?'':'disabled';const {data:ev}=await sb.from('crm_lead_events').select('*').eq('lead_id',l.id).order('at',{ascending:false}).limit(30);
+ const extra=Object.entries(l.fields||{}).filter(([k,v])=>v!==''&&v!==null&&!['user_agent','fbp','fbc','event_id','form'].includes(k));
+ box.innerHTML=`<label class="f"><span>Etapa</span><select id="ld_stage" ${ro}>${stages.map(s=>`<option value="${s.id}" ${s.id===l.stage_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+ ${['name:Nome','company:Empresa / marca','email:E-mail','instagram:Instagram','segment:Segmento','temperature:Temperatura','next_follow_up:Próximo follow-up','value:Valor (R$)'].map(x=>{const[k,lab]=x.split(':');return`<label class="f"><span>${lab}</span><input data-k="${k}" ${k==='next_follow_up'?'type="date"':k==='value'?'type="number" step="0.01"':''} value="${esc(l[k]??'')}" ${ro}></label>`}).join('')}
+ <label class="f"><span>Etiquetas (separe por vírgula)</span><input data-k="tags" value="${esc((l.tags||[]).join(', '))}" ${ro}></label>
+ <label class="f"><span>Notas</span><textarea data-k="notes" rows="4" ${ro}>${esc(l.notes||'')}</textarea></label>
+ ${can(true)?'<button class="btn s" id="ld_save">Salvar</button> <span id="ld_ok" class="kv"></span>':''}
+ <h4>Origem</h4><div class="kv">Canal: <b>${esc(l.origem||'—')}</b>${l.utm_source?`<br>UTM: <b>${esc([l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(' / '))}</b>`:''}${l.gclid?'<br>Google Ads (gclid)':''}${l.fbclid?'<br>Meta Ads (fbclid)':''}${l.landing_page?`<br>Página: <b>${esc(l.landing_page)}</b>`:''}<br>Entrou: <b>${new Date(l.created_at).toLocaleString('pt-BR')}</b></div>
+ ${extra.length?`<h4>Qualificação</h4><div class="kv">${extra.map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(typeof v==='object'?JSON.stringify(v):v)}</b>`).join('<br>')}</div>`:''}
+ <h4>Histórico</h4>${(ev||[]).map(e=>`<div class="ev">${new Date(e.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc(e.description)}${e.by_email?' · '+esc(e.by_email.split('@')[0]):''}</div>`).join('')||'<div class="kv">—</div>'}
+ ${!cur&&l.wa_id?`<p><button class="btn s l" onclick="go('chat');setTimeout(()=>open('${esc(l.wa_id)}'),300)">Abrir conversa</button></p>`:''}`;
+ if(!can(true))return;
+ $('#ld_stage').onchange=async e=>{await sb.from('crm_leads').update({stage_id:+e.target.value}).eq('id',l.id);await loadLeads();renderLead(id);renderList&&cur&&renderList()};
+ $('#ld_save').onclick=async()=>{const u={};$$('#lead [data-k]').forEach(i=>{let v=i.value.trim();if(i.dataset.k==='tags')v=v?v.split(',').map(s=>s.trim()).filter(Boolean):[];else if(v==='')v=null;u[i.dataset.k]=v});
+  const {error}=await sb.from('crm_leads').update(u).eq('id',l.id);$('#ld_ok').textContent=error?'Erro: '+error.message:'Salvo ✓';if(!error){await sb.from('crm_lead_events').insert({lead_id:l.id,kind:'edicao',description:'Dados atualizados',by_email:me.email});await loadLeads()}}}
+
+/* ---------- funil ---------- */
+function renderPipe(){const v=$('#v-pipe');const q=(($('#pq')||{}).value||'').toLowerCase();
+ v.innerHTML=`<div style="position:absolute;right:16px;top:64px;display:flex;gap:6px;z-index:2"><input id="pq" placeholder="Buscar" value="${esc(q)}" style="padding:7px;border:1px solid var(--line);border-radius:8px">${can(true)?'<button class="btn s" id="nl">+ Novo lead</button>':''}</div>`+
+ stages.map(s=>{const ls=leads.filter(l=>l.stage_id===s.id&&(!q||JSON.stringify([l.name,l.company,l.phone,l.segment,l.tags]).toLowerCase().includes(q)));
+  return`<div class="col" data-s="${s.id}"><h3>${esc(s.name)}<span class="kv">${ls.length}</span></h3><div class="cards">${ls.map(l=>`<div class="card" draggable="${can(true)}" data-id="${l.id}"><b>${esc(l.name||l.phone||'—')}</b>${l.company&&l.company!==l.name?' · '+esc(l.company):''}<div class="s">${esc(l.origem||'')}${l.temperature?` · <span class="${/quente/i.test(l.temperature)?'hot':''}">${esc(l.temperature)}</span>`:''}${l.next_follow_up?' · FUP '+new Date(l.next_follow_up+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</div>${(l.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`).join('')}</div></div>`}).join('');
+ v.style.position='relative';const pq=$('#pq');pq.oninput=()=>{renderPipe();const j=$('#pq');j.focus();j.setSelectionRange(j.value.length,j.value.length)};
+ if($('#nl'))$('#nl').onclick=newLead;
+ $$('.card').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('id',c.dataset.id);c.onclick=()=>leadDlg(c.dataset.id)});
+ $$('.col').forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add('drop')};col.ondragleave=()=>col.classList.remove('drop');
+  col.ondrop=async e=>{e.preventDefault();col.classList.remove('drop');const id=e.dataTransfer.getData('id');if(!id)return;const l=leads.find(x=>x.id===id);l.stage_id=+col.dataset.s;renderPipe();
+   const {error}=await sb.from('crm_leads').update({stage_id:+col.dataset.s}).eq('id',id);if(error)alert(error.message);await loadLeads();renderPipe()}})}
+function leadDlg(id){const d=$('#dlg');$('#dlgin').innerHTML='<div id="leadd"></div><p style="text-align:right"><button class="btn l s" onclick="$(\'#dlg\').close()">Fechar</button></p>';
+ const keep=$('#lead');keep.id='lead_x';$('#leadd').id='lead';const sc=cur;cur=null;renderLead(id).then(()=>{cur=sc});d.showModal();d.onclose=()=>{const x=$('#dlg #lead');if(x)x.id='leadd';$('#lead_x').id='lead'}}
+function newLead(){const d=$('#dlg');$('#dlgin').innerHTML=`<h3 style="margin-top:0">Novo lead · ${BIZ[biz]}</h3>
+ <label class="f"><span>Nome</span><input id="n_name"></label><label class="f"><span>WhatsApp (com DDD)</span><input id="n_ph" placeholder="21 99999-9999"></label>
+ <label class="f"><span>Empresa / marca</span><input id="n_co"></label><label class="f"><span>Instagram</span><input id="n_ig"></label><label class="f"><span>Segmento</span><input id="n_seg"></label>
+ <label class="f"><span>Origem</span><select id="n_or">${['O6 Prospecção ativa','O5 Indicação','O4 Google','O2 Formulário Meta','Evento / presencial','Outro'].map(o=>`<option>${o}</option>`).join('')}</select></label>
+ <label class="f"><span>Etapa</span><select id="n_st">${stages.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+ <label class="f"><span>Notas</span><textarea id="n_nt" rows="3"></textarea></label><p id="n_err" style="color:#b00"></p>
+ <p style="text-align:right"><button class="btn l s" onclick="$('#dlg').close()">Cancelar</button> <button class="btn s" id="n_ok">Criar</button></p>`;
+ $('#n_ok').onclick=async()=>{let ph=$('#n_ph').value.replace(/\D/g,'');if(ph.length>=10&&ph.length<=11)ph='55'+ph;
+  const row={business:biz,name:$('#n_name').value.trim()||null,phone:ph?'+'+ph:null,wa_id:ph||null,company:$('#n_co').value.trim()||null,instagram:$('#n_ig').value.trim()||null,segment:$('#n_seg').value.trim()||null,origem:$('#n_or').value,stage_id:+$('#n_st').value,notes:$('#n_nt').value.trim()||null,owner:me.email};
+  const {data,error}=await sb.from('crm_leads').insert(row).select().single();if(error){$('#n_err').textContent=error.message.includes('duplicate')?'Já existe um lead com esse WhatsApp neste negócio.':error.message;return}
+  await sb.from('crm_lead_events').insert({lead_id:data.id,kind:'entrada',description:'Criado manualmente · '+row.origem,by_email:me.email});d.close();await loadLeads();renderPipe()};d.showModal()}
+
+/* ---------- equipe ---------- */
+async function renderTeam(){const v=$('#v-team');const {data:us}=await sb.from('crm_users').select('*').order('created_at');
+ v.innerHTML=`<h2 style="margin:0">Equipe</h2><div class="box"><b>Convidar pessoa</b><p class="kv">A pessoa entra em somarmarketing.com/crm com o e-mail convidado e recebe um link de acesso. Não precisa de senha.</p>
+ <div class="row"><label class="f"><span>E-mail</span><input id="iv_em" type="email"></label><label class="f"><span>Nome</span><input id="iv_nm"></label>
+ <label class="f"><span>Tipo de acesso</span><select id="iv_rl"><option value="atendente">Atendente (conversa e move leads)</option><option value="leitura">Só leitura</option><option value="admin">Administrador (tudo, inclusive equipe)</option></select></label></div>
+ <div class="row" style="margin-top:6px">${Object.entries(BIZ).map(([k,n])=>`<label style="font-size:14px"><input type="checkbox" class="iv_b" value="${k}" checked> ${n}</label>`).join(' ')}</div>
+ <p><button class="btn s" id="iv_go">Convidar</button> <span id="iv_ok" class="kv"></span></p></div>
+ <table><tr><th>Pessoa</th><th>Acesso</th><th>Negócios</th><th></th></tr>${(us||[]).map(u=>`<tr><td>${esc(u.name||'')}<div class="kv">${esc(u.email)}</div></td>
+ <td><select data-e="${esc(u.email)}" class="rl" ${u.email===me.email?'disabled':''}>${Object.entries(ROLE).map(([k,n])=>`<option value="${k}" ${k===u.role?'selected':''}>${n}</option>`).join('')}</select></td>
+ <td class="kv">${u.businesses?u.businesses.map(b=>BIZ[b]||b).join(', '):'Todos'}</td><td>${u.email===me.email?'<span class="kv">você</span>':`<button class="btn l s rm" data-e="${esc(u.email)}">Remover</button>`}</td></tr>`).join('')}</table>`;
+ $('#iv_go').onclick=async()=>{const em=$('#iv_em').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('#iv_ok').textContent='E-mail inválido.';return}
+  const bs=$$('.iv_b').filter(i=>i.checked).map(i=>i.value);const {error}=await sb.from('crm_users').upsert({email:em,name:$('#iv_nm').value.trim()||null,role:$('#iv_rl').value,businesses:bs.length===Object.keys(BIZ).length?null:bs,invited_by:me.email});
+  $('#iv_ok').textContent=error?'Erro: '+error.message:'Convidado ✓ Avise a pessoa para entrar em somarmarketing.com/crm com esse e-mail.';if(!error)setTimeout(renderTeam,1200)};
+ $$('.rl').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('crm_users').update({role:s.value}).eq('email',s.dataset.e);if(error)alert(error.message)});
+ $$('.rm').forEach(b=>b.onclick=async()=>{if(!confirm('Remover o acesso de '+b.dataset.e+'?'))return;await sb.from('crm_users').delete().eq('email',b.dataset.e);renderTeam()})}
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&$('#login'))location.replace(location.pathname)});
 boot();
 </script></body></html>
