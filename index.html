@@ -155,8 +155,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="step2" id="s2" hidden>
 <label class="full">Nome<input name="name" autocomplete="name" required maxlength="100"></label>
 <label class="full">WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(21) 99999-0000" required maxlength="16"></label>
-<label>Nº de pessoas<input name="pessoas" inputmode="numeric" maxlength="3"></label>
-<label>Ocasião<select name="ocasiao"><option>Réveillon</option><option>Aniversário</option><option>Casamento ou evento</option><option>Família</option><option>Empresa</option><option>Outro</option></select></label>
+<label>Nº de pessoas<select name="pessoas" required><option value="">Escolha</option><option>Até 4</option><option>5 a 8</option><option>9 a 12</option><option>13 a 16</option><option>17 ou mais</option></select></label>
+<label>Ocasião<select name="ocasiao" required><option value="">Escolha</option><option>Réveillon</option><option>Aniversário</option><option>Casamento ou evento</option><option>Família</option><option>Empresa</option><option>Outro</option></select></label>
 <p class="err" id="err" role="alert"></p>
 <button type="submit">Quero garantir minha data</button>
 </div>
@@ -220,10 +220,12 @@ const sendPartial=()=>{const tel=f.phone.value.replace(/\D/g,''),name=f.name.val
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendPartial()});addEventListener('pagehide',sendPartial);
 f.addEventListener('submit',async e=>{
  e.preventDefault();err.textContent='';
- const name=f.name.value.trim(),tel=f.phone.value.replace(/\D/g,''),pessoas=f.pessoas.value.replace(/\D/g,''),oc=f.ocasiao.value,dt=datas();
+ const name=f.name.value.trim(),tel=f.phone.value.replace(/\D/g,''),pessoas=f.pessoas.value,oc=f.ocasiao.value,dt=datas();
  if(!ci||!co){err.textContent='Escolha a chegada e a saída no calendário.';return}
  if(!name){err.textContent='Informe seu nome.';return}
  if(!/^[1-9]\d{9,10}$/.test(tel)){err.textContent='Informe um WhatsApp com DDD.';return}
+ if(!pessoas){err.textContent='Escolha o número de pessoas.';return}
+ if(!oc){err.textContent='Escolha a ocasião.';return}
  const dias=(ci-t0)/864e5,qualif=!!pessoas,quente=dias<=60||['Réveillon','Casamento ou evento','Empresa'].includes(oc);
  const classe=qualif?(quente?'Qualificado-quente':'Qualificado'):'Interesse';
  const eid='ang'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -233,7 +235,7 @@ f.addEventListener('submit',async e=>{
  const p=Object.assign(base(),{event:'form_submit',name,phone:tel,email:'',company:name,message:`Garantir data · ${dt}; Pessoas: ${pessoas||'A definir'}; Ocasião: ${oc}`,
   extra:{form:'angra_garantir_data',datas:dt,checkin:ymd(ci),checkout:ymd(co),noites:noites(),pessoas,ocasiao:oc,classe_site:classe,temperatura_site:quente?'Quente':'Morno',event_id:eid,fbp:ck('_fbp'),fbc:ck('_fbc')||(qs.get('fbclid')?'fb.1.'+Date.now()+'.'+qs.get('fbclid'):''),user_agent:navigator.userAgent.slice(0,300)}});
  const bt=f.querySelector('button[type=submit]');bt.disabled=true;
- try{const r=await post(p);if(!r.ok)throw 0;sent=true;try{sessionStorage.setItem('angra_ok',JSON.stringify({nome:name.split(' ')[0],datas:dt,pessoas:pessoas||'',ocasiao:oc}))}catch(x){}f.hidden=true;document.getElementById('done').hidden=false;setTimeout(()=>{location.href='obrigado.html'},500)}catch(x){err.textContent='Não foi possível enviar. Tente de novo ou fale pelo Instagram abaixo.';bt.disabled=false}
+ try{const r=await post(p);if(!r.ok)throw 0;sent=true;try{fetch('lead.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:name,tel,titulo:dt+' · '+oc,campos:{Datas:dt,Noites:String(noites()),Pessoas:pessoas,'Ocasião':oc,Classe:classe,Temperatura:quente?'Quente':'Morno',Origem:qs.get('utm_source')||(qs.get('fbclid')?'Meta':document.referrer?'Referência':'Direto')}})})}catch(x){}try{sessionStorage.setItem('angra_ok',JSON.stringify({nome:name.split(' ')[0],datas:dt,pessoas:pessoas||'',ocasiao:oc}))}catch(x){}f.hidden=true;document.getElementById('done').hidden=false;setTimeout(()=>{location.href='obrigado.html'},500)}catch(x){err.textContent='Não foi possível enviar. Tente de novo ou fale pelo Instagram abaixo.';bt.disabled=false}
 });
 document.getElementById('ig').addEventListener('click',()=>{track('Contact',{content_name:'angra_instagram'});try{post(Object.assign(base(),{event:'instagram_click',name:'',phone:'',email:'',message:''}))}catch(x){}});
 }
