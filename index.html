@@ -233,7 +233,7 @@ f.addEventListener('submit',async e=>{
  const p=Object.assign(base(),{event:'form_submit',name,phone:tel,email:'',company:name,message:`Garantir data · ${dt}; Pessoas: ${pessoas||'A definir'}; Ocasião: ${oc}`,
   extra:{form:'angra_garantir_data',datas:dt,checkin:ymd(ci),checkout:ymd(co),noites:noites(),pessoas,ocasiao:oc,classe_site:classe,temperatura_site:quente?'Quente':'Morno',event_id:eid,fbp:ck('_fbp'),fbc:ck('_fbc')||(qs.get('fbclid')?'fb.1.'+Date.now()+'.'+qs.get('fbclid'):''),user_agent:navigator.userAgent.slice(0,300)}});
  const bt=f.querySelector('button[type=submit]');bt.disabled=true;
- try{const r=await post(p);if(!r.ok)throw 0;sent=true;f.hidden=true;document.getElementById('done').hidden=false}catch(x){err.textContent='Não foi possível enviar. Tente de novo ou fale pelo Instagram abaixo.';bt.disabled=false}
+ try{const r=await post(p);if(!r.ok)throw 0;sent=true;try{sessionStorage.setItem('angra_ok',JSON.stringify({nome:name.split(' ')[0],datas:dt,pessoas:pessoas||'',ocasiao:oc}))}catch(x){}f.hidden=true;document.getElementById('done').hidden=false;setTimeout(()=>{location.href='obrigado.html'},500)}catch(x){err.textContent='Não foi possível enviar. Tente de novo ou fale pelo Instagram abaixo.';bt.disabled=false}
 });
 document.getElementById('ig').addEventListener('click',()=>{track('Contact',{content_name:'angra_instagram'});try{post(Object.assign(base(),{event:'instagram_click',name:'',phone:'',email:'',message:''}))}catch(x){}});
 }
