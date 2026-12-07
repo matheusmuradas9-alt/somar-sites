@@ -22,8 +22,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="theme-color" content="#3a1e1a">
 <link rel="canonical" href="https://copacabana.arataca1955.com.br/">
 <link rel="icon" href="img/arataca-logo-compartilhamento.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Alfa Slab One';src:url(fonts/alfa-slab-one.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-400.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-600.woff2) format('woff2');font-weight:600;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-700.woff2) format('woff2');font-weight:700;font-display:swap}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Arataca","url":"https://copacabana.arataca1955.com.br/","telephone":"+55-21-97149-9387","description":"Restaurante de comida típica do Pará e da Amazônia, em Copacabana desde 1955, sob o Edifício Camões.","servesCuisine":["Paraense","Amazônica","Brasileira"],"address":{"@type":"PostalAddress","streetAddress":"Rua Domingos Ferreira, 41, Loja B, Copacabana","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"},"openingHours":"Tu-Su 11:00-22:00","hasMenu":"https://copacabana.arataca1955.com.br/cardapio-arataca.pdf","sameAs":["https://www.instagram.com/arataca1955/"]}</script>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -54,7 +53,9 @@ img{display:block;max-width:100%}a{color:inherit}
 .seal{width:170px;height:170px;border-radius:50%;background:var(--yellow);color:var(--brown);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(8deg);box-shadow:0 10px 30px rgba(0,0,0,.3);border:3px dashed rgba(58,30,26,.35)}
 .seal small{font-weight:700;font-size:11px;letter-spacing:.1em}.seal b{font-family:'Alfa Slab One',serif;font-size:28px;font-weight:400;margin:4px 0}.seal i{font-style:normal;font-size:11px;line-height:1.25;padding:0 18px}
 .hero .in{position:relative;z-index:2;width:100%;padding:0 max(22px,6vw) 48px}
-.hero h1{font-size:clamp(64px,13vw,150px);letter-spacing:.02em}
+.hero h1{font-size:clamp(40px,12.5vw,150px);letter-spacing:.01em;line-height:1;white-space:nowrap}
+@media(max-width:760px){.hero{display:block;min-height:0}.hero>img.hbg{position:relative;display:block;height:min(62svh,125vw);inset:auto}.hero .sh{display:none}.hero .in{padding:26px 22px 44px;background:linear-gradient(180deg,#b8322b,#8f2620)}.top{padding:18px 22px}.top span{text-shadow:0 1px 6px rgba(0,0,0,.6)}}
+@media(min-width:761px){.hero h1{font-size:min(9vw,140px)}}
 .hero .sub{font-size:clamp(24px,3vw,32px);font-weight:600;margin:14px 0 8px}
 .hero .addr{margin:0 0 26px;opacity:.95}
 .acts{display:flex;gap:12px;flex-wrap:wrap}.acts .btn{min-width:min(100%,340px)}
