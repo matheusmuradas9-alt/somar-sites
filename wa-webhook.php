@@ -14,6 +14,14 @@ if ($cfg['app_secret'] !== '') {
 @file_put_contents(__DIR__.'/wa-data/inbox.jsonl', date('c')."\t".$raw."\n", FILE_APPEND|LOCK_EX);
 http_response_code(200); echo 'ok';
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+if (!empty($cfg['supabase_url'])) {
+  $ch = curl_init($cfg['supabase_url'].'/rest/v1/rpc/wa_ingest');
+  curl_setopt_array($ch,[CURLOPT_POST=>1,CURLOPT_RETURNTRANSFER=>1,CURLOPT_TIMEOUT=>8,
+    CURLOPT_HTTPHEADER=>['Content-Type: application/json','apikey: '.$cfg['supabase_key'],'Authorization: Bearer '.$cfg['supabase_key']],
+    CURLOPT_POSTFIELDS=>json_encode(['p_secret'=>$cfg['ingest_secret'],'p_business'=>$cfg['business'],'p_payload'=>json_decode($raw,true)])]);
+  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  if ($code >= 300) @file_put_contents(__DIR__.'/wa-data/erros.log', date('c')."\t$code\t$res\n", FILE_APPEND);
+}
 $j = json_decode($raw, true);
 foreach (($j['entry'] ?? []) as $e) foreach (($e['changes'] ?? []) as $c) {
   $v = $c['value'] ?? []; $names = [];
