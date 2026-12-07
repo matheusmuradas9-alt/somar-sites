@@ -7,7 +7,11 @@
 button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
 header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}header b{letter-spacing:.08em;margin-right:6px}
 header nav{display:flex;gap:4px}header nav button,header .hb{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px}
-header nav button.on{background:#fff;color:var(--navy)}header select{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;margin-left:auto}header select option{color:#000}
+header .bz{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}header .bz button{background:transparent;color:#cfe3f3;border:0;border-radius:8px;padding:6px 12px;font-weight:500}header .bz button.on{background:var(--orla);color:var(--navy);font-weight:700}header .hb:disabled{opacity:.7}
+.stp{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:6px solid #c9d1dc;border-radius:12px;padding:12px 14px;margin:8px 0;max-width:820px}.stp .dot{width:22px;height:22px;border-radius:50%;background:#c9d1dc;flex:none;margin-top:2px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.stp.ok{border-left-color:#1f8f4e}.stp.ok .dot{background:#1f8f4e}.stp.erro{border-left-color:#c92a2a}.stp.erro .dot{background:#c92a2a}.stp.aviso,.stp.pendente{border-left-color:#e8a300}.stp.aviso .dot{background:#e8a300}.stp.pendente .dot{background:#e8a300;animation:pl 1s infinite alternate}@keyframes pl{to{opacity:.35}}
+.stp .t{font-weight:600}.stp .d{font-size:14px;color:var(--ink);margin-top:2px}.stp .x{font-size:13px;color:#8a5a00;margin-top:4px}.flow{display:flex;flex-direction:column;align-items:flex-start}.arrow{margin-left:24px;color:#9aa5b4;height:10px;line-height:10px}
+header nav button.on{background:#fff;color:var(--navy)}header select{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px}header select option{color:#000}
 .view{flex:1;min-height:0;display:none}.view.on{display:flex}
 /* conversas */
 #v-chat{display:grid;grid-template-columns:320px 1fr 300px}#v-chat:not(.on){display:none}
@@ -28,7 +32,8 @@ header nav button.on{background:#fff;color:var(--navy)}header select{background:
 .kv{font-size:13px;color:var(--mute)}.kv b{color:var(--ink);font-weight:500}.ev{font-size:12px;color:var(--mute);border-left:2px solid var(--line);padding:2px 0 2px 8px;margin:4px 0}
 .tag{display:inline-block;background:var(--bruma);color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px}
 /* funil */
-#v-pipe{overflow:auto;padding:12px;gap:12px;align-items:flex-start}
+#v-pipe{flex-direction:column;padding:12px;gap:10px;min-height:0}#v-pipe .tb{display:flex;gap:6px;justify-content:flex-end}#v-pipe .cols{display:flex;gap:12px;align-items:flex-start;overflow:auto;flex:1;min-height:0}
+#v-sheet,#v-test,#v-cfg{padding:20px;overflow:auto;flex-direction:column;align-items:flex-start}
 .col{background:#eaeef3;border-radius:12px;min-width:250px;width:250px;display:flex;flex-direction:column;max-height:100%}.col h3{margin:0;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between}.col .cards{padding:0 8px 8px;overflow:auto;min-height:40px;display:flex;flex-direction:column;gap:6px}.col.drop{outline:2px dashed var(--navy)}
 .card{background:#fff;border-radius:10px;padding:9px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;font-size:14px}.card .s{color:var(--mute);font-size:12px;margin-top:2px}.card .hot{color:var(--hot);font-weight:600}
 /* equipe */
@@ -63,19 +68,19 @@ function login(msg){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM</b><p styl
   $('#lm').textContent=error?'Não foi possível: '+error.message:'Pronto! Abra o link que enviamos para '+email+'.';$('#go').disabled=false}}
 
 function shell(){const bizOpts=Object.entries(BIZ).filter(([k])=>!me.businesses||me.businesses.includes(k));
- $('#app').outerHTML=`<header><b>SOMAR CRM</b><nav><button data-v="chat">Conversas</button><button data-v="pipe">Funil</button>${me.role==='admin'?'<button data-v="team">Equipe</button>':''}</nav>
- <select id="biz">${bizOpts.map(([k,v])=>`<option value="${k}" ${k===biz?'selected':''}>${v}</option>`).join('')}</select><button class="hb" id="rf" title="Atualizar">↻</button><button class="hb" id="out">Sair</button></header>
+ $('#app').outerHTML=`<header><b>SOMAR CRM</b><nav><button data-v="chat">Conversas</button><button data-v="pipe">Funil</button><button data-v="sheet">Planilha</button>${me.role==='admin'?'<button data-v="test">Testar funil</button><button data-v="cfg">Configurações</button><button data-v="team">Equipe</button>':''}</nav>
+ <div class="bz">${bizOpts.map(([k,v])=>`<button data-b="${k}" class="${k===biz?'on':''}">${v}</button>`).join('')}</div><button class="hb" id="rf" title="Atualizar">↻ Atualizar</button><button class="hb" id="out">Sair</button></header>
  <section class="view" id="v-chat"><div id="list"></div><section id="conv"><div class="empty">Escolha uma conversa.</div></section><aside id="lead"><div class="empty">O lead aparece aqui.</div></aside></section>
- <section class="view" id="v-pipe"></section><section class="view" id="v-team"></section><dialog id="dlg"><div class="in" id="dlgin"></div></dialog>`;
+ <section class="view" id="v-pipe"></section><section class="view" id="v-team"></section><section class="view" id="v-sheet"></section><section class="view" id="v-test"></section><section class="view" id="v-cfg"></section><dialog id="dlg"><div class="in" id="dlgin"></div></dialog>`;
  $$('header nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
- $('#biz').onchange=e=>{biz=e.target.value;localStorage.setItem('crm_biz',biz);cur=null;$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';$('#lead').innerHTML='';reload()};
- $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#rf').onclick=reload;
+ $$('.bz button').forEach(b=>b.onclick=()=>{biz=b.dataset.b;localStorage.setItem('crm_biz',biz);$$('.bz button').forEach(x=>x.classList.toggle('on',x===b));cur=null;$('#v-chat').classList.remove('open');$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';$('#lead').innerHTML='';reload()});
+ $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Atualizando…';await sb.rpc('wa_sync');await reload();b.textContent='✓ Atualizado';setTimeout(()=>{b.disabled=false;b.textContent='↻ Atualizar'},1500)};
  sb.channel('crm').on('postgres_changes',{event:'*',schema:'public',table:'wa_messages'},p=>{const r=p.new||{};if(r.business!==biz)return;loadList();if(cur&&r.wa_id===cur)loadConv()})
   .on('postgres_changes',{event:'*',schema:'public',table:'crm_leads'},p=>{if((p.new||p.old||{}).business===biz)loadLeads().then(()=>{if(view==='pipe')renderPipe();if(view==='chat'){renderList();if(cur)renderLead()}})}).subscribe();
  setInterval(()=>{if(cur)sb.rpc('wa_sync').then(()=>loadConv())},15000);
- go(view==='team'&&me.role!=='admin'?'chat':view)}
+ go(['team','test','cfg'].includes(view)&&me.role!=='admin'?'chat':view)}
 function go(v){view=v;localStorage.setItem('crm_view',v);$$('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));reload()}
-async function reload(){await Promise.all([loadStages(),loadLeads(),loadQR()]);if(view==='chat'){await loadList();if(cur){loadConv();renderLead()}}else if(view==='pipe')renderPipe();else if(view==='team')renderTeam()}
+async function reload(){await Promise.all([loadStages(),loadLeads(),loadQR()]);if(view==='chat'){await loadList();if(cur){loadConv();renderLead()}}else if(view==='pipe')renderPipe();else if(view==='team')renderTeam();else if(view==='sheet')renderSheet();else if(view==='test')renderTest();else if(view==='cfg')renderCfg()}
 async function loadStages(){const {data}=await sb.from('crm_stages').select('*').eq('business',biz).order('position');stages=data||[]}
 async function loadLeads(){const {data}=await sb.from('crm_leads').select('*').eq('business',biz).order('updated_at',{ascending:false}).limit(1000);leads=data||[]}
 async function loadQR(){const {data}=await sb.from('crm_quick_replies').select('*').eq('business',biz).order('position');qrs=data||[]}
@@ -89,9 +94,9 @@ function renderList(){const q=($('#lsq')||{}).value||'';const f=contacts.filter(
  const i=$('#lsq');i.oninput=()=>{renderList();const j=$('#lsq');j.focus();j.setSelectionRange(j.value.length,j.value.length)};$$('.c').forEach(b=>b.onclick=()=>open(b.dataset.w))}
 async function open(w){cur=w;$('#v-chat').classList.add('open');const c=contacts.find(x=>x.wa_id===w)||{};const l=leadOf(w);
  $('#conv').innerHTML=`<div id="top"><button class="back" onclick="$('#v-chat').classList.remove('open');cur=null">←</button><b>${esc((l&&l.name)||c.name||'+'+w)}</b><span style="color:#7b8494">+${esc(w)}</span><button class="btn l s" style="margin-left:auto" onclick="$('#v-chat').classList.toggle('lead')">Lead</button></div><div id="msgs"></div><div class="warn" id="win" hidden></div>
- <div id="comp"><div id="qr"><input id="qrq" placeholder="Buscar resposta (ex.: c1, pix, abertura)"><div id="qrl"></div></div>${can(true)?`<form id="f"><button type="button" class="btn l" id="qrb" title="Respostas rápidas do fluxo">⚡</button><textarea id="t" placeholder="Escreva, ou use ⚡ para as respostas do fluxo. Linha com --- separa mensagens."></textarea><button class="btn">Enviar</button></form><div class="vars" id="vars"></div>`:'<div class="warn">Acesso só de leitura.</div>'}</div>`;
+ <div id="comp"><div id="qr"><input id="qrq" placeholder="Buscar resposta (ex.: c1, pix, abertura)"><div id="qrl"></div></div>${can(true)?`<form id="f"><button type="button" class="btn l" id="qrb" title="Respostas rápidas do fluxo">⚡</button><button type="button" class="btn l" id="tpb" title="Enviar modelo aprovado (fora das 24 h)">📋</button><textarea id="t" placeholder="Escreva, ou use ⚡ para as respostas do fluxo. Linha com --- separa mensagens."></textarea><button class="btn">Enviar</button></form><div class="vars" id="vars"></div>`:'<div class="warn">Acesso só de leitura.</div>'}</div>`;
  if(can(true)){const t=$('#t');t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};t.oninput=checkVars;
-  $('#qrb').onclick=()=>{$('#qr').classList.toggle('on');renderQR();$('#qrq').focus()};$('#qrq').oninput=renderQR;
+  $('#qrb').onclick=()=>{$('#qr').classList.toggle('on');renderQR();$('#qrq').focus()};$('#qrq').oninput=renderQR;$('#tpb').onclick=()=>tplDlg(w);
   $('#f').onsubmit=async e=>{e.preventDefault();const body=$('#t').value.trim();if(!body)return;const left=body.match(/\{[a-z_0-9]+\}/g);
    if(left&&!confirm('Ainda tem campo para preencher: '+[...new Set(left)].join(', ')+'. Enviar assim mesmo?'))return;
    const parts=body.split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean);const btn=$('#f .btn:last-child');btn.disabled=true;
@@ -107,8 +112,8 @@ function renderQR(){const q=($('#qrq').value||'').toLowerCase();const l=leadOf(c
 function checkVars(){const t=$('#t');if(!t)return;const v=[...new Set(t.value.match(/\{[a-z_0-9]+\}/g)||[])];$('#vars').textContent=v.length?'Falta preencher: '+v.join(' '):''}
 function alertBox(m){const w=$('#win');w.hidden=false;w.textContent=m}
 async function loadConv(){if(!cur)return;const {data}=await sb.from('wa_messages').select('direction,body,ts,status,sent_by').eq('business',biz).eq('wa_id',cur).order('ts').limit(500);
- const box=$('#msgs');if(!box)return;box.innerHTML=(data||[]).map(m=>`<div class="m ${m.direction} ${String(m.status).startsWith('erro')?'err':''}">${esc(m.body)}<small>${fmt(m.ts)}${m.direction==='out'?' · '+esc(m.status||'')+(m.sent_by?' · '+esc(m.sent_by.split('@')[0]):''):''}</small></div>`).join('');box.scrollTop=box.scrollHeight;
- const c=contacts.find(x=>x.wa_id===cur);const w=$('#win');if(c&&c.last_in_at&&Date.now()-new Date(c.last_in_at)>864e5){w.hidden=false;w.textContent='Mais de 24 h desde a última mensagem do cliente: o WhatsApp só aceita mensagem livre dentro de 24 h. Fora disso, só modelo aprovado.'}else if(w&&w.textContent.startsWith('Mais de 24'))w.hidden=true}
+ const box=$('#msgs');if(!box)return;if(!(data||[]).length){box.innerHTML='<div class="empty">Ainda não há mensagens com este contato.<br>Para puxar a conversa, use 📋 e envie um modelo aprovado (fora da janela de 24 h o WhatsApp não aceita texto livre).</div>';return}box.innerHTML=(data||[]).map(m=>`<div class="m ${m.direction} ${String(m.status).startsWith('erro')?'err':''}">${esc(m.body)}<small>${fmt(m.ts)}${m.direction==='out'?' · '+esc(m.status||'')+(m.sent_by?' · '+esc(m.sent_by.split('@')[0]):''):''}</small></div>`).join('');box.scrollTop=box.scrollHeight;
+ const c=contacts.find(x=>x.wa_id===cur);const w=$('#win');if(!c||!c.last_in_at||Date.now()-new Date(c.last_in_at)>864e5){w.hidden=false;w.textContent=(c&&c.last_in_at?'Mais de 24 h desde a última mensagem do cliente':'O cliente ainda não escreveu')+': o WhatsApp só aceita texto livre dentro de 24 h da última mensagem dele. Use 📋 para enviar um modelo aprovado.'}else if(w&&w.textContent.startsWith('Mais de 24'))w.hidden=true}
 
 /* ---------- painel do lead ---------- */
 async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id===id):leadOf(cur);
@@ -124,7 +129,7 @@ async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id==
  <h4>Origem</h4><div class="kv">Canal: <b>${esc(l.origem||'—')}</b>${l.utm_source?`<br>UTM: <b>${esc([l.utm_source,l.utm_medium,l.utm_campaign].filter(Boolean).join(' / '))}</b>`:''}${l.gclid?'<br>Google Ads (gclid)':''}${l.fbclid?'<br>Meta Ads (fbclid)':''}${l.landing_page?`<br>Página: <b>${esc(l.landing_page)}</b>`:''}<br>Entrou: <b>${new Date(l.created_at).toLocaleString('pt-BR')}</b></div>
  ${extra.length?`<h4>Qualificação</h4><div class="kv">${extra.map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(typeof v==='object'?JSON.stringify(v):v)}</b>`).join('<br>')}</div>`:''}
  <h4>Histórico</h4>${(ev||[]).map(e=>`<div class="ev">${new Date(e.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc(e.description)}${e.by_email?' · '+esc(e.by_email.split('@')[0]):''}</div>`).join('')||'<div class="kv">—</div>'}
- ${!cur&&l.wa_id?`<p><button class="btn s l" onclick="go('chat');setTimeout(()=>open('${esc(l.wa_id)}'),300)">Abrir conversa</button></p>`:''}`;
+ ${!cur&&l.wa_id?`<p><button class="btn s l" onclick="openFromLead('${esc(l.wa_id)}')">Abrir conversa</button></p>`:''}`;
  if(!can(true))return;
  $('#ld_stage').onchange=async e=>{await sb.from('crm_leads').update({stage_id:+e.target.value}).eq('id',l.id);await loadLeads();renderLead(id);renderList&&cur&&renderList()};
  $('#ld_save').onclick=async()=>{const u={};$$('#lead [data-k]').forEach(i=>{let v=i.value.trim();if(i.dataset.k==='tags')v=v?v.split(',').map(s=>s.trim()).filter(Boolean):[];else if(v==='')v=null;u[i.dataset.k]=v});
@@ -132,9 +137,9 @@ async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id==
 
 /* ---------- funil ---------- */
 function renderPipe(){const v=$('#v-pipe');const q=(($('#pq')||{}).value||'').toLowerCase();
- v.innerHTML=`<div style="position:absolute;right:16px;top:64px;display:flex;gap:6px;z-index:2"><input id="pq" placeholder="Buscar" value="${esc(q)}" style="padding:7px;border:1px solid var(--line);border-radius:8px">${can(true)?'<button class="btn s" id="nl">+ Novo lead</button>':''}</div>`+
+ v.innerHTML=`<div class="tb"><input id="pq" placeholder="Buscar no funil" value="${esc(q)}" style="padding:7px;border:1px solid var(--line);border-radius:8px">${can(true)?'<button class="btn s" id="nl">+ Novo lead</button>':''}</div><div class="cols">`+
  stages.map(s=>{const ls=leads.filter(l=>l.stage_id===s.id&&(!q||JSON.stringify([l.name,l.company,l.phone,l.segment,l.tags]).toLowerCase().includes(q)));
-  return`<div class="col" data-s="${s.id}"><h3>${esc(s.name)}<span class="kv">${ls.length}</span></h3><div class="cards">${ls.map(l=>`<div class="card" draggable="${can(true)}" data-id="${l.id}"><b>${esc(l.name||l.phone||'—')}</b>${l.company&&l.company!==l.name?' · '+esc(l.company):''}<div class="s">${esc(l.origem||'')}${l.temperature?` · <span class="${/quente/i.test(l.temperature)?'hot':''}">${esc(l.temperature)}</span>`:''}${l.next_follow_up?' · FUP '+new Date(l.next_follow_up+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</div>${(l.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`).join('')}</div></div>`}).join('');
+  return`<div class="col" data-s="${s.id}"><h3>${esc(s.name)}<span class="kv">${ls.length}</span></h3><div class="cards">${ls.map(l=>`<div class="card" draggable="${can(true)}" data-id="${l.id}"><b>${esc(l.name||l.phone||'—')}</b>${l.company&&l.company!==l.name?' · '+esc(l.company):''}<div class="s">${esc(l.origem||'')}${l.temperature?` · <span class="${/quente/i.test(l.temperature)?'hot':''}">${esc(l.temperature)}</span>`:''}${l.next_follow_up?' · FUP '+new Date(l.next_follow_up+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</div>${(l.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`).join('')}</div></div>`}).join('')+'</div>';
  v.style.position='relative';const pq=$('#pq');pq.oninput=()=>{renderPipe();const j=$('#pq');j.focus();j.setSelectionRange(j.value.length,j.value.length)};
  if($('#nl'))$('#nl').onclick=newLead;
  $$('.card').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('id',c.dataset.id);c.onclick=()=>leadDlg(c.dataset.id)});
@@ -170,6 +175,77 @@ async function renderTeam(){const v=$('#v-team');const {data:us}=await sb.from('
   $('#iv_ok').textContent=error?'Erro: '+error.message:'Convidado ✓ Avise a pessoa para entrar em somarmarketing.com/crm com esse e-mail.';if(!error)setTimeout(renderTeam,1200)};
  $$('.rl').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('crm_users').update({role:s.value}).eq('email',s.dataset.e);if(error)alert(error.message)});
  $$('.rm').forEach(b=>b.onclick=async()=>{if(!confirm('Remover o acesso de '+b.dataset.e+'?'))return;await sb.from('crm_users').delete().eq('email',b.dataset.e);renderTeam()})}
+
+
+/* ---------- abrir conversa a partir do lead ---------- */
+function openFromLead(w){const d=$('#dlg');if(d.open)d.close();go('chat');setTimeout(()=>open(w),250)}
+
+/* ---------- modelos ---------- */
+async function tplDlg(w){const {data}=await sb.from('crm_wa_templates').select('*').eq('business',biz).eq('status','APPROVED').order('name');const l=leadOf(w)||{};
+ const d=$('#dlg');$('#dlgin').innerHTML=`<h3 style="margin-top:0">Enviar modelo aprovado</h3>${(data||[]).length?`<label class="f"><span>Modelo</span><select id="tp_n">${data.map(t=>`<option value="${esc(t.name)}|${esc(t.language)}">${esc(t.name)}</option>`).join('')}</select></label><div id="tp_body" class="kv" style="white-space:pre-wrap;margin:8px 0"></div><div id="tp_ps"></div><p id="tp_err" style="color:#b00"></p><p style="text-align:right"><button class="btn l s" onclick="$('#dlg').close()">Cancelar</button> <button class="btn s" id="tp_go">Enviar</button></p>`:'<p class="kv">Nenhum modelo aprovado ainda para este número. Eles aparecem aqui quando a Meta aprovar (um administrador atualiza a lista em Configurações).</p><p style="text-align:right"><button class="btn l s" onclick="$(\'#dlg\').close()">Fechar</button></p>'}`;
+ const draw=()=>{const [n,lg]=$('#tp_n').value.split('|');const t=data.find(x=>x.name===n&&x.language===lg);$('#tp_body').textContent=t.body||'';
+  $('#tp_ps').innerHTML=Array.from({length:t.params||0},(_,i)=>`<label class="f"><span>{{${i+1}}}</span><input class="tp_p" value="${i===0?esc((l.name||'').split(' ')[0]):''}"></label>`).join('')};
+ if((data||[]).length){$('#tp_n').onchange=draw;draw();$('#tp_go').onclick=async()=>{const [n,lg]=$('#tp_n').value.split('|');const ps=$$('.tp_p').map(i=>i.value.trim());if(ps.some(x=>!x)){$('#tp_err').textContent='Preencha todos os campos.';return}
+  const {error}=await sb.rpc('wa_send_template',{p_business:biz,p_to:w,p_name:n,p_lang:lg,p_params:ps});if(error){$('#tp_err').textContent=error.message;return}d.close();setTimeout(()=>sb.rpc('wa_sync').then(()=>{loadList();loadConv()}),2500)}}
+ d.showModal()}
+
+/* ---------- planilha ---------- */
+const SHEET='https://docs.google.com/spreadsheets/d/1kQju5x_l26OqK1K5BRkg1scVdjHNEXutXqDIYpFiWWU/edit';
+function renderSheet(){const v=$('#v-sheet');const by={};leads.forEach(l=>{by[l.stage_id]=(by[l.stage_id]||0)+1});
+ v.innerHTML=`<h2 style="margin:0">Planilha espelho</h2><div class="box"><p>A planilha no Google Drive lê o CRM sozinha (abas Todos, Praia Shopping, Casa Amarela e Arataca) e se atualiza ao ser aberta e cerca de 1 vez por hora. Ela é só cópia de segurança e leitura: as mudanças são feitas aqui no CRM.</p>
+ <p><a class="btn" href="${SHEET}" target="_blank" rel="noopener" style="text-decoration:none">Abrir planilha</a></p><p class="kv">Na primeira vez, se aparecer "#REF!" com o aviso "Permitir acesso", clique em Permitir acesso na célula A1 de cada aba.</p></div>
+ <div class="box"><b>${BIZ[biz]} agora</b><table style="margin-top:8px">${stages.map(s=>`<tr><td>${esc(s.name)}</td><td style="text-align:right"><b>${by[s.id]||0}</b></td></tr>`).join('')}<tr><td>Total</td><td style="text-align:right"><b>${leads.length}</b></td></tr></table></div>`}
+
+/* ---------- testar funil ---------- */
+const STEPS=[['site','Site no ar e tags de rastreio','Site do negócio carrega com GTM, pixel da Meta e Google Ads'],['form','Formulário do site → CRM','O formulário grava o lead no CRM'],['verify','Webhook do WhatsApp (verificação)','O endereço que a Meta chama responde certo'],['ingest','Mensagem recebida → caixa do CRM','Simula uma mensagem chegando e confere se aparece no CRM'],['subs','Conta do WhatsApp assinada no app','A Meta está mandando as mensagens para o nosso webhook'],['real','Mensagens reais chegando','Última mensagem real de cliente'],['token','Token e número','O CRM consegue falar com a Meta por este número'],['send','Envio pelo CRM','Mensagens enviadas pelo CRM e erros'],['tpl','Modelos aprovados','Modelos para falar fora da janela de 24 h'],['profile','Perfil do WhatsApp','Recado e foto do perfil'],['crm','Funil e respostas rápidas','Etapas e mensagens do fluxo no CRM'],['sheet','Planilha espelho','Exportação que alimenta a planilha']];
+let testTimer=null;
+function renderTest(){const v=$('#v-test');v.innerHTML=`<h2 style="margin:0">Testar funil · ${BIZ[biz]}</h2><p class="kv">Roda cada etapa do caminho do lead, do site até a resposta no WhatsApp. Verde funciona, vermelho tem erro, amarelo está travado ou não deu para verificar. Leva até 30 segundos.</p>
+ <p><button class="btn" id="tst">▶ Rodar teste</button> <span id="tst_s" class="kv"></span></p><div class="flow" id="flow">${STEPS.map(([k,t,d],i)=>`${i?'<div class="arrow">│</div>':''}<div class="stp" id="st_${k}"><div class="dot"></div><div><div class="t">${t}</div><div class="d">${d}</div><div class="x"></div></div></div>`).join('')}</div>`;
+ $('#tst').onclick=runTest}
+async function runTest(){clearInterval(testTimer);const b=$('#tst');b.disabled=true;$('#tst_s').textContent='Rodando…';STEPS.forEach(([k])=>{const e=$('#st_'+k);e.className='stp pendente';e.querySelector('.dot').textContent='';e.querySelector('.x').textContent=''});
+ const {data:run,error}=await sb.rpc('crm_check_start',{p_business:biz});if(error){$('#tst_s').textContent='Erro: '+error.message;b.disabled=false;return}
+ const t0=Date.now();const tick=async()=>{const {data:res,error:e2}=await sb.rpc('crm_check_result',{p_business:biz,p_run:run});if(e2){$('#tst_s').textContent='Erro: '+e2.message;clearInterval(testTimer);b.disabled=false;return}
+  const got={};(res||[]).forEach(r=>{got[r.key]=1;const e=$('#st_'+r.key);if(!e)return;e.className='stp '+r.status;e.querySelector('.dot').textContent={ok:'✓',erro:'✕',aviso:'!',pendente:''}[r.status]||'';e.querySelector('.d').textContent=r.detail||'';e.querySelector('.x').textContent=r.status!=='ok'&&r.fix?'Como verificar: '+r.fix:''});
+  STEPS.forEach(([k])=>{if(!got[k]){const e=$('#st_'+k);e.className='stp aviso';e.querySelector('.dot').textContent='!';e.querySelector('.d').textContent='Não se aplica ou não configurado para este negócio'}});
+  const pend=(res||[]).some(r=>r.status==='pendente');if(!pend||Date.now()-t0>35000){clearInterval(testTimer);b.disabled=false;const n={ok:0,erro:0,aviso:0};(res||[]).forEach(r=>n[r.status]=(n[r.status]||0)+1);$('#tst_s').textContent=`Concluído: ${n.ok} ok, ${n.erro} com erro, ${n.aviso||0} com aviso.`}};
+ testTimer=setInterval(tick,2500);setTimeout(tick,1500)}
+
+/* ---------- configurações ---------- */
+async function graph(method,path,body){const {data:id,error}=await sb.rpc('wa_graph',{p_business:biz,p_method:method,p_path:path,p_body:body||null});if(error)throw new Error(error.message);
+ for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,800));const {data:r}=await sb.rpc('crm_http_result',{p_id:id});if(r){if(r.status>=200&&r.status<300)return r.body;throw new Error((r.body&&r.body.error&&r.body.error.message)||('HTTP '+r.status+' '+(r.error||'')))}}throw new Error('A Meta não respondeu a tempo')}
+async function renderCfg(){const v=$('#v-cfg');v.innerHTML=`<h2 style="margin:0">Configurações · ${BIZ[biz]}</h2>
+ <div class="box"><b>Perfil do WhatsApp</b><div id="pf" class="kv">Carregando…</div></div>
+ <div class="box"><b>Modelos (mensagens aprovadas pela Meta)</b><div id="tpl" class="kv">Carregando…</div></div>
+ <div class="box"><b>Respostas rápidas do fluxo</b><p class="kv">Aparecem no ⚡ das conversas. Use {nome}, {marca} etc. para campos a preencher e uma linha com --- para separar mensagens.</p><div id="qre"></div></div>`;
+ renderQRE();
+ if(biz==='somar'){$('#pf').textContent='Este negócio ainda não tem número de WhatsApp na API.';$('#tpl').textContent='—';return}
+ try{const p=(await graph('GET','{PNID}/whatsapp_business_profile?fields=about,description,address,email,websites,vertical,profile_picture_url')).data[0]||{};
+  $('#pf').innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin:8px 0">${p.profile_picture_url?`<img src="${esc(p.profile_picture_url)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`:'<div style="width:64px;height:64px;border-radius:50%;background:#e3e8ef;display:grid;place-items:center">sem foto</div>'}<span>A foto é trocada no <a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">WhatsApp Manager</a> (Números de telefone › Perfil).</span></div>
+  <label class="f"><span>Recado (até 139 caracteres)</span><input id="pf_about" maxlength="139" value="${esc(p.about||'')}"></label>
+  <label class="f"><span>Descrição (até 512)</span><textarea id="pf_desc" rows="4" maxlength="512">${esc(p.description||'')}</textarea></label>
+  <label class="f"><span>Endereço</span><input id="pf_addr" value="${esc(p.address||'')}"></label><label class="f"><span>E-mail</span><input id="pf_mail" value="${esc(p.email||'')}"></label>
+  <label class="f"><span>Sites (um por linha, até 2)</span><textarea id="pf_web" rows="2">${esc((p.websites||[]).join('\n'))}</textarea></label><button class="btn s" id="pf_go">Salvar perfil</button> <span id="pf_ok"></span>`;
+  $('#pf_go').onclick=async()=>{const body={messaging_product:'whatsapp',about:$('#pf_about').value.trim(),description:$('#pf_desc').value.trim(),address:$('#pf_addr').value.trim(),websites:$('#pf_web').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,2)};const em=$('#pf_mail').value.trim();if(em)body.email=em;
+   $('#pf_ok').textContent='Salvando…';try{await graph('POST','{PNID}/whatsapp_business_profile',body);$('#pf_ok').textContent='Salvo ✓ (no app do cliente pode levar alguns minutos para aparecer)'}catch(e){$('#pf_ok').textContent='Erro: '+e.message}}}catch(e){$('#pf').textContent='Erro: '+e.message}
+ loadTpl()}
+async function loadTpl(){try{const r=await graph('GET','{WABA}/message_templates?fields=name,status,language,category,components&limit=100');const list=(r.data||[]).filter(t=>t.name!=='hello_world');
+  const rows=list.map(t=>{const b=((t.components||[]).find(c=>c.type==='BODY')||{}).text||'';return{business:biz,name:t.name,language:t.language,status:t.status,category:t.category,body:b,params:(b.match(/\{\{\d+\}\}/g)||[]).length,updated_at:new Date().toISOString()}});
+  if(rows.length)await sb.from('crm_wa_templates').upsert(rows);
+  const st={APPROVED:'aprovado',PENDING:'em análise',REJECTED:'recusado',PAUSED:'pausado'};
+  $('#tpl').innerHTML=(rows.length?`<table>${rows.map(t=>`<tr><td><b>${esc(t.name)}</b><div class="kv" style="max-width:520px;white-space:pre-wrap">${esc(t.body)}</div></td><td>${esc(st[t.status]||t.status)}</td><td class="kv">${esc(t.category.toLowerCase())}</td></tr>`).join('')}</table>`:'Nenhum modelo próprio ainda.')+
+  `<details style="margin-top:10px"><summary>Criar modelo novo</summary><label class="f"><span>Nome (minúsculas e _ , ex.: lembrete_visita)</span><input id="tn_n"></label><label class="f"><span>Categoria</span><select id="tn_c"><option value="UTILITY">Utilidade (atendimento, lembrete, confirmação)</option><option value="MARKETING">Marketing (oferta, prospecção)</option></select></label>
+  <label class="f"><span>Texto (use {{1}}, {{2}} para campos)</span><textarea id="tn_b" rows="4"></textarea></label><label class="f"><span>Exemplos dos campos, separados por |</span><input id="tn_e" placeholder="Ana | 12/01"></label><button class="btn s" id="tn_go">Enviar para aprovação da Meta</button> <span id="tn_ok"></span></details>`;
+  $('#tn_go').onclick=async()=>{const n=$('#tn_n').value.trim(),b=$('#tn_b').value.trim(),ex=$('#tn_e').value.split('|').map(x=>x.trim()).filter(Boolean);if(!/^[a-z0-9_]+$/.test(n)||!b){$('#tn_ok').textContent='Confira nome e texto.';return}
+   const comp={type:'BODY',text:b};if((b.match(/\{\{\d+\}\}/g)||[]).length)comp.example={body_text:[ex]};$('#tn_ok').textContent='Enviando…';
+   try{const r=await graph('POST','{WABA}/message_templates',{name:n,language:'pt_BR',category:$('#tn_c').value,components:[comp]});$('#tn_ok').textContent='Enviado ✓ status: '+(r.status||'');setTimeout(loadTpl,1500)}catch(e){$('#tn_ok').textContent='Erro: '+e.message}}}catch(e){$('#tpl').textContent='Erro: '+e.message}}
+function renderQRE(){$('#qre').innerHTML=`<table style="width:100%">${qrs.map(r=>`<tr><td style="width:90px"><b>/${esc(r.code)}</b></td><td>${esc(r.title)}</td><td style="width:150px;text-align:right"><button class="btn l s" data-e="${r.id}">Editar</button> <button class="btn l s" data-x="${r.id}">Apagar</button></td></tr>`).join('')}</table><p><button class="btn s" id="qr_new">+ Nova resposta</button></p>`;
+ $$('#qre [data-e]').forEach(b=>b.onclick=()=>qrDlg(qrs.find(x=>x.id==b.dataset.e)));$('#qr_new').onclick=()=>qrDlg({});
+ $$('#qre [data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta rápida?'))return;await sb.from('crm_quick_replies').delete().eq('id',b.dataset.x);await loadQR();renderQRE()})}
+function qrDlg(r){const d=$('#dlg');$('#dlgin').innerHTML=`<h3 style="margin-top:0">${r.id?'Editar':'Nova'} resposta · ${BIZ[biz]}</h3><label class="f"><span>Código (atalho)</span><input id="q_c" value="${esc(r.code||'')}"></label><label class="f"><span>Título</span><input id="q_t" value="${esc(r.title||'')}"></label>
+ <label class="f"><span>Mensagem (--- numa linha separa mensagens)</span><textarea id="q_b" rows="10">${esc(r.body||'')}</textarea></label><label class="f"><span>Ordem</span><input id="q_p" type="number" value="${r.position??99}"></label><p id="q_err" style="color:#b00"></p>
+ <p style="text-align:right"><button class="btn l s" onclick="$('#dlg').close()">Cancelar</button> <button class="btn s" id="q_go">Salvar</button></p>`;
+ $('#q_go').onclick=async()=>{const row={business:biz,code:$('#q_c').value.trim(),title:$('#q_t').value.trim(),body:$('#q_b').value,position:+$('#q_p').value||0};if(!row.code||!row.title||!row.body.trim()){$('#q_err').textContent='Preencha código, título e mensagem.';return}
+  const q=r.id?sb.from('crm_quick_replies').update(row).eq('id',r.id):sb.from('crm_quick_replies').insert(row);const {error}=await q;if(error){$('#q_err').textContent=error.message;return}d.close();await loadQR();renderQRE()};d.showModal()}
 
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&$('#login'))location.replace(location.pathname)});
 boot();
