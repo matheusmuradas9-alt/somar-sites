@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Conversas · SOMAR CRM</title>
+<style>
+:root{--navy:#0A1A33;--deep:#06102b;--orla:#8ECDF0;--bruma:#E4F3FB;--gold:#d6a52b;--ink:#1d2433;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:#f4f6f9;height:100svh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}header b{letter-spacing:.08em}header select,header button{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;font:inherit}header button{margin-left:0}
+main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
+#list{border-right:1px solid var(--line);overflow:auto;background:#fff}
+.c{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 14px;cursor:pointer;font:inherit}.c:hover,.c.on{background:var(--bruma)}
+.c .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}.c .p{color:#5b6576;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.c .u{background:#25D366;color:#fff;border-radius:10px;font-size:12px;padding:0 7px}.c time{font-weight:400;color:#7b8494;font-size:12px}
+#conv{display:flex;flex-direction:column;min-height:0}#top{padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:center}#top a{color:var(--navy);font-size:13px}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:#efeae2}
+.m{max-width:72%;padding:8px 10px;border-radius:10px;background:#fff;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}.m.out{align-self:flex-end;background:#d9fdd3}.m small{display:block;text-align:right;color:#7b8494;font-size:11px;margin-top:3px}.m.err{background:#ffe1e1}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}textarea{flex:1;resize:none;height:44px;max-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}form button:disabled{opacity:.5}
+.warn{background:#fff6dd;color:#6b5200;font-size:13px;padding:8px 14px;border-top:1px solid #f0e2b0}
+#login{max-width:380px;margin:12vh auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}#login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:10px 0}#login button{width:100%;padding:12px;background:var(--navy);color:#fff;border:0;border-radius:10px;font:inherit;font-weight:600}
+.empty{margin:auto;color:#7b8494;text-align:center;padding:30px}#back{display:none}
+@media(max-width:760px){main{grid-template-columns:1fr}main.open #list{display:none}main:not(.open) #conv{display:none}#back{display:inline-block;background:none;border:0;font-size:22px;cursor:pointer}}
+</style></head><body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://wyqbtqqtpkbtmjkcrlxf.supabase.co','sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE');
+const BIZ={praia:'Praia Shopping',angra:'Casa Amarela',arataca:'Arataca',somar:'SOMAR'};
+const $=s=>document.querySelector(s),esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+let biz=localStorage.getItem('crm_biz')||'praia',cur=null,contacts=[];
+async function boot(){const {data:{session}}=await sb.auth.getSession();session?shell():login()}
+function login(msg){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM · Conversas</b><p style="color:#5b6576">Entre com seu e-mail de acesso. Você recebe um link para entrar.</p><input id="em" type="email" placeholder="seu@email.com" autocomplete="email"><button id="go">Enviar link</button><p id="lm" style="color:#5b6576;font-size:14px">${msg||''}</p></div>`;
+ $('#go').onclick=async()=>{const email=$('#em').value.trim();if(!email)return;$('#go').disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$('#lm').textContent=error?'Não foi possível: '+error.message:'Pronto! Abra o link que enviamos para '+email+'.';$('#go').disabled=false}}
+function shell(){$('#app').outerHTML=`<header><button id="back" aria-label="Voltar">←</button><b>CONVERSAS</b><select id="biz">${Object.entries(BIZ).map(([k,v])=>`<option value="${k}" ${k===biz?'selected':''}>${v}</option>`).join('')}</select><button id="out">Sair</button></header><main id="main"><div id="list"></div><section id="conv"><div class="empty">Escolha uma conversa.</div></section></main>`;
+ $('#biz').onchange=e=>{biz=e.target.value;localStorage.setItem('crm_biz',biz);cur=null;$('#main').classList.remove('open');$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';loadList()};
+ $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#back').onclick=()=>{$('#main').classList.remove('open');cur=null};
+ loadList();
+ sb.channel('wa').on('postgres_changes',{event:'*',schema:'public',table:'wa_messages'},p=>{const r=p.new||{};if(r.business!==biz)return;loadList();if(cur&&r.wa_id===cur)loadConv()}).subscribe();
+ setInterval(()=>{if(cur)sb.rpc('wa_sync').then(()=>loadConv())},15000)}
+async function loadList(){const {data,error}=await sb.from('wa_contacts').select('*').eq('business',biz).order('last_msg_at',{ascending:false}).limit(300);
+ if(error){$('#list').innerHTML=`<div class="empty">Sem acesso (${esc(error.message)}).</div>`;return}
+ contacts=data;$('#list').innerHTML=data.length?data.map(c=>`<button class="c ${c.wa_id===cur?'on':''}" data-w="${c.wa_id}"><div class="n"><span>${esc(c.name||('+'+c.wa_id))}</span><span>${c.unread?`<span class="u">${c.unread}</span> `:''}<time>${c.last_msg_at?fmt(c.last_msg_at):''}</time></span></div><div class="p">${esc(c.last_body)}</div></button>`).join(''):'<div class="empty">Nenhuma conversa ainda.</div>';
+ document.querySelectorAll('.c').forEach(b=>b.onclick=()=>open(b.dataset.w))}
+async function open(w){cur=w;$('#main').classList.add('open');const c=contacts.find(x=>x.wa_id===w)||{};
+ $('#conv').innerHTML=`<div id="top"><b>${esc(c.name||'+'+w)}</b><span style="color:#7b8494">+${esc(w)}</span></div><div id="msgs"></div><div class="warn" id="win" hidden></div><form id="f"><textarea id="t" placeholder="Escreva uma mensagem" required></textarea><button>Enviar</button></form>`;
+ $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
+ $('#f').onsubmit=async e=>{e.preventDefault();const body=$('#t').value.trim();if(!body)return;const btn=$('#f button');btn.disabled=true;const {error}=await sb.rpc('wa_send',{p_business:biz,p_to:w,p_body:body});btn.disabled=false;if(error){alertBox(error.message);return}$('#t').value='';loadConv();setTimeout(()=>sb.rpc('wa_sync').then(loadConv),2500)};
+ if(c.unread){await sb.from('wa_contacts').update({unread:0}).eq('business',biz).eq('wa_id',w);loadList()}
+ loadConv()}
+function alertBox(m){const w=$('#win');w.hidden=false;w.textContent=m}
+async function loadConv(){if(!cur)return;const {data}=await sb.from('wa_messages').select('direction,body,ts,status').eq('business',biz).eq('wa_id',cur).order('ts').limit(500);
+ const box=$('#msgs');if(!box)return;box.innerHTML=(data||[]).map(m=>`<div class="m ${m.direction} ${String(m.status).startsWith('erro')?'err':''}">${esc(m.body)}<small>${fmt(m.ts)}${m.direction==='out'?' · '+esc(m.status||''):''}</small></div>`).join('');box.scrollTop=box.scrollHeight;
+ const c=contacts.find(x=>x.wa_id===cur);const w=$('#win');if(c&&c.last_in_at&&Date.now()-new Date(c.last_in_at)>864e5){w.hidden=false;w.textContent='Mais de 24 h desde a última mensagem do cliente: o WhatsApp só aceita mensagem livre dentro de 24 h. Fora disso, precisa de modelo aprovado.'}else if(w&&w.textContent.startsWith('Mais de 24'))w.hidden=true}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&$('#login'))location.replace(location.pathname)});
+boot();
+</script></body></html>
