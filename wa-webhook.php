@@ -27,7 +27,7 @@ foreach (($j['entry'] ?? []) as $e) foreach (($e['changes'] ?? []) as $c) {
   $v = $c['value'] ?? []; $names = [];
   foreach (($v['contacts'] ?? []) as $ct) $names[$ct['wa_id'] ?? ''] = $ct['profile']['name'] ?? '';
   foreach (($v['messages'] ?? []) as $m) {
-    $from = $m['from'] ?? ''; $nome = $names[$from] ?? '';
+    $from = $m['from'] ?? ''; $nome = $names[$from] ?? ''; if ($from === '5521000000000') continue; // teste do funil: grava no CRM, sem e-mail
     $txt = $m['text']['body'] ?? ($m['button']['text'] ?? ($m['interactive']['button_reply']['title'] ?? '['.($m['type'] ?? '?').']'));
     if ($cfg['forward']) { $ch = curl_init($cfg['forward']); curl_setopt_array($ch,[CURLOPT_POST=>1,CURLOPT_POSTFIELDS=>$raw,CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_TIMEOUT=>5,CURLOPT_RETURNTRANSFER=>1]); curl_exec($ch); curl_close($ch); }
     $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Casa Amarela WhatsApp <{$cfg['from']}>\r\n";
