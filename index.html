@@ -279,10 +279,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <fieldset style="border:0;padding:0;margin:0"><legend class="l">Possui unidades físicas? Quantas?</legend>
 <div class="opts">
 <label><input type="radio" name="lojas" value="nao_ainda"><span>Ainda não</span></label><label><input type="radio" name="lojas" value="atualmente_nao"><span>Atualmente não</span></label><label><input type="radio" name="lojas" value="1"><span>Sim, 1</span></label><label><input type="radio" name="lojas" value="2"><span>Sim, 2</span></label><label><input type="radio" name="lojas" value="3"><span>Sim, 3</span></label><label><input type="radio" name="lojas" value="4+"><span>Sim, 4 ou mais</span></label></div></fieldset>
-<fieldset style="border:0;padding:0;margin:0"><legend class="l">Onde você vende hoje? <span class="op">(opcional, pode marcar mais de um)</span></legend>
+<fieldset style="border:0;padding:0;margin:0"><legend class="l">Onde você vende hoje? <span class="op">(pode marcar mais de um)</span></legend>
 <div class="opts"><label><input type="checkbox" name="onde" value="Feiras de expositores"><span>Feiras de expositores</span></label><label><input type="checkbox" name="onde" value="Instagram ou e-commerce"><span>Instagram ou e-commerce</span></label><label><input type="checkbox" name="onde" value="Petrópolis"><span>Petrópolis</span></label><label><input type="checkbox" name="onde" value="Duque de Caxias"><span>Duque de Caxias</span></label><label><input type="checkbox" name="onde" value="Nova Iguaçu"><span>Nova Iguaçu</span></label><label><input type="checkbox" name="onde" value="Centro do Rio"><span>Centro do Rio</span></label><label><input type="checkbox" name="onde" value="Niterói"><span>Niterói</span></label><label><input type="checkbox" name="onde" value="Zona Oeste"><span>Zona Oeste</span></label><label><input type="checkbox" name="onde" value="Tijuca"><span>Tijuca</span></label><label><input type="checkbox" name="onde" value="Outro lugar"><span>Outro lugar</span></label><label><input type="checkbox" name="onde" value="Ainda não vendo"><span>Ainda não vendo</span></label></div></fieldset>
 <div class="row2"><div><label class="l" for="ig">Instagram da marca <span class="op">(opcional)</span></label><input type="text" id="ig" placeholder="@suamarca"></div>
-<div><span class="l">Vende por e-commerce? <span class="op">(opcional)</span></span><div class="opts"><label><input type="radio" name="ecom" value="sim"><span>Sim</span></label><label><input type="radio" name="ecom" value="nao"><span>Não</span></label></div></div></div>
+<div><span class="l">Vende por e-commerce?</span><div class="opts"><label><input type="radio" name="ecom" value="sim"><span>Sim</span></label><label><input type="radio" name="ecom" value="nao"><span>Não</span></label></div></div></div>
 <p class="err" id="err" role="alert"></p>
 <button class="btn" type="submit">Enviar e falar no WhatsApp</button>
 <p class="nota">Ao enviar, guardamos seus dados para o atendimento e abrimos a conversa no WhatsApp da galeria com as suas respostas.</p>
@@ -328,7 +328,9 @@ f.addEventListener('submit',e=>{
  e.preventDefault();err.textContent='';
  const nome=f.nome.value.trim(),tel=f.tel.value.replace(/\D/g,''),email=f.email.value.trim();
  const opt=seg.selectedOptions[0];const lojas=val('lojas');
- if(!nome||tel.length<10||!/^\S+@\S+\.\S+$/.test(email)||!opt||!opt.value||!lojas){err.textContent='Preencha nome, WhatsApp com DDD, e-mail, segmento e unidades físicas.';return}
+ const ondeN=f.querySelectorAll('[name="onde"]:checked').length,ecomV=val('ecom'),outroOk=opt&&opt.dataset.s==='outro'?!!f.outro.value.trim():true;
+ const falta=[!nome&&'nome',tel.length<10&&'WhatsApp com DDD',!/^\S+@\S+\.\S+$/.test(email)&&'e-mail',(!opt||!opt.value)&&'segmento',!outroOk&&'qual é o segmento',!lojas&&'unidades físicas',!ondeN&&'onde você vende',!ecomV&&'se vende por e-commerce'].filter(Boolean);
+ if(falta.length){err.textContent='Falta preencher: '+falta.join(', ')+'.';return}
  const segNome=opt.dataset.s==='outro'?('Outro: '+(f.outro.value.trim()||'não informado')):opt.value;
  data={nome,tel,email,seg:segNome,segStatus:opt.dataset.s,lojas,ig:f.ig.value.trim(),ecom:val('ecom'),onde:[...f.querySelectorAll('[name="onde"]:checked')].map(i=>i.value).join(', ')};
  mod.classList.add('on');document.getElementById('p1').focus();
@@ -359,6 +361,7 @@ async function finish(skip){
    prioridade_locacao_90d:p1?'1':'0',prioridade_visita:p2?'1':'0',pulou_popup:skip?'1':'0',temperatura_site:temp,mql_site:mql,event_id:eid,fbp:ck('_fbp'),fbc:ck('_fbc')||(qs.get('fbclid')?'fb.1.'+Date.now()+'.'+qs.get('fbclid'):''),user_agent:navigator.userAgent.slice(0,300)}};
  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'])if(qs.get(k))payload[k]=qs.get(k).slice(0,250);
  try{await Promise.race([fetch(CRM_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:payload})}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{fetch('lead.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:data.nome,tel:data.tel,email:data.email,titulo:data.seg+' · '+mql,campos:{Segmento:data.seg,'Lojas físicas':lojasTxt[data.lojas],'E-commerce':data.ecom,'Onde vende':data.onde,Instagram:data.ig||'—',Prioridade:pri,Classe:mql,Temperatura:temp,Origem:qs.get('utm_source')||(qs.get('fbclid')?'Meta':document.referrer?'Referência':'Direto')}})})}catch(e){}
  track('Contact',{...cd,content_name:'praia_lojista_wpp'},eid+'_wpp');
  const msg=`Olá! Quero saber das lojas do Praia Shopping.\nNome: ${data.nome}\nWhatsApp: ${data.tel}\nE-mail: ${data.email}\nSegmento: ${data.seg}\nLojas físicas: ${lojasTxt[data.lojas]}\nE-commerce: ${data.ecom||'—'}\nOnde vende: ${data.onde||'—'}\nInstagram: ${data.ig||'—'}\nPrioridade: ${pri}`;
  location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
