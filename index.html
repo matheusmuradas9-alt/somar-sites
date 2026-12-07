@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<!-- Google Tag Manager -->
+<script>window.dataLayer=window.dataLayer||[];(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-W34C25LN');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SOMAR | Agência de marketing com IA no RJ, SP e Curitiba</title>
@@ -93,6 +100,10 @@ footer .w{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;ali
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W34C25LN"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <nav><div class="w">
 <a class="brand" href="#top" aria-label="SOMAR Agência de Marketing">
 <svg width="38" height="38" viewBox="-110 -110 220 220" aria-hidden="true"><g fill="#c9c6c0"><path d="M-6,-6 L-6,-96 A90,90 0 0 0 -96,-6 Z"/><path d="M-6,6 L-96,6 A90,90 0 0 0 -6,96 Z"/><path d="M6,6 L6,96 A90,90 0 0 0 96,6 Z"/></g><path d="M14,-14 L14,-104 A90,90 0 0 1 104,-14 Z" fill="#d6a52b"/></svg>
@@ -219,7 +230,7 @@ f.addEventListener('submit',async e=>{
   extra:{form:'somar_raio_x',empresa,site,faturamento:fat,desafio:desafio.slice(0,1000),user_agent:navigator.userAgent.slice(0,300)}};
  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'])if(qs.get(k))p[k]=qs.get(k).slice(0,250);
  const b=f.querySelector('button');b.disabled=true;
- try{const r=await fetch(CRM_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:p})});if(!r.ok)throw 0;f.hidden=true;document.getElementById('ok').hidden=false}
+ try{const r=await fetch(CRM_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:CRM_KEY,Authorization:'Bearer '+CRM_KEY},body:JSON.stringify({p_payload:p})});if(!r.ok)throw 0;try{window.dataLayer.push({event:'generate_lead',form:'somar_raio_x'})}catch(e){}f.hidden=true;document.getElementById('ok').hidden=false}
  catch(x){err.textContent='Não foi possível enviar agora. Tente de novo em instantes.';b.disabled=false}
 });
 }
