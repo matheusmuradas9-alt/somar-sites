@@ -23,7 +23,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="canonical" href="https://copacabana.arataca1955.com.br/">
 <link rel="icon" href="img/arataca-logo-compartilhamento.jpg">
 <link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Alfa Slab One';src:url(fonts/alfa-slab-one.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-400.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-600.woff2) format('woff2');font-weight:600;font-display:swap}@font-face{font-family:'Source Sans 3';src:url(fonts/source-sans-3-700.woff2) format('woff2');font-weight:700;font-display:swap}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Arataca","url":"https://copacabana.arataca1955.com.br/","telephone":"+55-21-97149-9387","description":"Restaurante de comida típica do Pará e da Amazônia, em Copacabana desde 1955, sob o Edifício Camões.","servesCuisine":["Paraense","Amazônica","Brasileira"],"address":{"@type":"PostalAddress","streetAddress":"Rua Domingos Ferreira, 41, Loja B, Copacabana","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"},"openingHours":"Tu-Su 11:00-22:00","hasMenu":"https://copacabana.arataca1955.com.br/cardapio-arataca.pdf","sameAs":["https://www.instagram.com/arataca1955/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Arataca","url":"https://copacabana.arataca1955.com.br/","telephone":"+55-21-97149-9387","description":"Restaurante de comida típica do Pará e da Amazônia, em Copacabana desde 1955, sob o Edifício Camões.","servesCuisine":["Paraense","Amazônica","Brasileira"],"address":{"@type":"PostalAddress","streetAddress":"Rua Domingos Ferreira, 41, Loja B, Copacabana","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"},"openingHours":["Tu-Sa 11:00-20:00","Su 11:00-17:00"],"hasMenu":"https://copacabana.arataca1955.com.br/cardapio-arataca.pdf","sameAs":["https://www.instagram.com/arataca1955/"]}</script>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 if(window.__ckDenied)fbq('consent','revoke');fbq('init','1664472067876376');fbq('track','PageView');
@@ -79,6 +79,13 @@ img{display:block;max-width:100%}a{color:inherit}
 .links a.l small{font-family:'Alfa Slab One',serif;color:var(--red);font-size:18px}
 .links a.l svg{width:24px;height:24px;stroke:var(--red);stroke-width:2;fill:none}
 .links a.l:hover{background:rgba(236,191,74,.18)}
+.hero .b2b{max-width:34ch;font-size:clamp(17px,2vw,20px);margin:-12px 0 24px;color:var(--cream)}.hero .b2b b{color:var(--yellow)}
+.emp{padding:64px 0;background:var(--cream)}.emp .kick{color:var(--red)}.emp h2{font-size:clamp(30px,4.6vw,52px);margin:6px 0 12px;max-width:20ch}.emp .lead{font-size:clamp(18px,2vw,21px);max-width:52ch;margin:0 0 28px}
+.ecats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.ecat{background:#fff;border:1px solid rgba(58,30,26,.14);padding:18px 18px 8px}.ecat h3{font-family:'Alfa Slab One',serif;font-weight:400;font-size:19px;color:var(--red);margin:0 0 8px}
+.ecat ul{list-style:none;margin:0;padding:0}.ecat li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(58,30,26,.18);font-size:16px}.ecat li:last-child{border-bottom:0}.ecat li small{display:block;opacity:.7;font-size:13px}.ecat li b{white-space:nowrap}
+.emp .ent{margin:22px 0;background:var(--brown);color:var(--cream);padding:18px 22px}.emp .ent h3{margin:0 0 6px;font-family:'Alfa Slab One',serif;font-weight:400;color:var(--yellow)}.emp .ent p{margin:6px 0}
+.emp .note{font-size:14px;opacity:.7;margin-top:14px}
+@media(max-width:1000px){.ecats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.ecats{grid-template-columns:1fr}.emp .acts .btn{width:100%}}
 /* cardapio */
 .menu{padding:56px 0 72px}.menu .kick{color:var(--red)}
 .menu h2{font-size:clamp(34px,5vw,56px);margin-bottom:22px}
@@ -138,12 +145,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <p class="kick kline">Comidas do Pará e da Amazônia</p>
 <h1 class="slab">ARATACA</h1>
 <p class="sub">De volta à casa original.</p>
-<p class="addr">R. Domingos Ferreira, 41 · Loja B · Copacabana<br>Sob o Edifício Camões</p>
+<p class="addr">R. Domingos Ferreira, 41 · Loja B · Copacabana<br>Ter a sáb 11h–20h · Dom 11h–17h</p>
+<p class="b2b">Açaí, tucupi, jambu, peixes e polpas do Norte <b>por quilo e por encomenda</b>, para sua casa, restaurantes, hotéis e clubes.</p>
 <div class="acts">
 <a class="btn wa" data-wa="site" href="https://wa.me/5521971499387?text=Oi%2C%20vim%20pelo%20site%20do%20Arataca" target="_blank" rel="noopener"><span>Pedir pelo WhatsApp</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
-<a class="btn ghost" href="#cardapio" onclick="track('ViewContent',{content_name:'cardapio_hero'})"><span>Conheça o nosso cardápio</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+<a class="btn ghost" href="#emporio" onclick="track('ViewContent',{content_name:'emporio_hero'})"><span>Empório e encomendas</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
 </div></div></section>
 
+<section class="emp fade" id="emporio"><div class="w">
+<p class="kick">Empório e encomendas</p><h2 class="slab">O Norte por quilo, direto da nossa cozinha.</h2>
+<p class="lead">Vendemos em quantidade para casas, restaurantes, cozinhas de hotéis e clubes. Encomendas grandes com data marcada e preço por volume.</p>
+<div class="ecats"><div class="ecat"><h3>Açaí e polpas</h3><ul><li><span>Açaí paraense (polpa) <small>1 kg</small></span><b>R$ 70</b></li><li><span>Açaí + farinha de tapioca <small>1 litro</small></span><b>R$ 65</b></li><li><span>Polpa de cupuaçu <small>1 kg</small></span><b>R$ 55</b></li><li><span>Polpa de bacuri <small>1 kg</small></span><b>R$ 85</b></li><li><span>Polpa de graviola <small>1 kg</small></span><b>R$ 33</b></li></ul></div><div class="ecat"><h3>Peixes e frutos do mar</h3><ul><li><span>Pirarucu fresco (posta) <small>1 kg</small></span><b>R$ 140</b></li><li><span>Filhote (filé ou posta) <small>1 kg</small></span><b>R$ 150</b></li><li><span>Carne de caranguejo, sem casca <small>1 kg</small></span><b>R$ 145</b></li><li><span>Patinha de caranguejo catada <small>1 kg</small></span><b>R$ 160</b></li><li><span>Camarão seco <small>1 kg</small></span><b>R$ 150</b></li></ul></div><div class="ecat"><h3>Despensa paraense</h3><ul><li><span>Tucupi <small>1 litro</small></span><b>R$ 40</b></li><li><span>Jambu congelado <small>1 kg</small></span><b>R$ 90</b></li><li><span>Farinha <small>1 kg</small></span><b>R$ 30</b></li><li><span>Tapioca <small>400 g</small></span><b>R$ 12</b></li><li><span>Biju <small>300 g</small></span><b>R$ 15</b></li><li><span>Azeite de dendê <small>1 litro</small></span><b>R$ 52</b></li><li><span>Azeite de dendê <small>500 ml</small></span><b>R$ 35</b></li><li><span>Azeite de dendê <small>200 ml</small></span><b>R$ 15</b></li></ul></div><div class="ecat"><h3>Bebidas e doces</h3><ul><li><span>Cachaça de jambu <small>1 litro</small></span><b>R$ 85</b></li><li><span>Guaraná Jesus (lata) <small>350 ml</small></span><b>R$ 12</b></li><li><span>Mel natural <small>1 litro</small></span><b>R$ 85</b></li><li><span>Doce de buriti <small>500 g</small></span><b>R$ 33</b></li></ul></div></div>
+<div class="ent"><div><h3>Entrega</h3><p>Copacabana: <b>R$ 5</b> · Ipanema, Leblon, Botafogo, Gávea, Jardim Botânico e São Conrado: <b>R$ 20</b> · Barra e outros bairros: por Uber, com a taxa do app.</p><p>Pagamento por Pix ou cartão na entrega (a maquininha vai junto; nas entregas por Uber, só Pix).</p></div></div>
+<div class="acts"><a class="btn wa" data-wa="emporio" href="https://wa.me/5521971499387?text=Oi%21%20Quero%20fazer%20um%20pedido%20do%20emp%C3%B3rio%20do%20Arataca." target="_blank" rel="noopener"><span>Pedir do empório</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a><a class="btn ghost dark" data-wa="atacado" href="https://wa.me/5521971499387?text=Oi%21%20Tenho%20um%20restaurante/hotel/clube%20e%20quero%20comprar%20em%20quantidade%20no%20Arataca." target="_blank" rel="noopener"><span>Sou restaurante, hotel ou clube</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div>
+<p class="note">Preços de dezembro de 2026, sujeitos à disponibilidade. Peixes e caranguejo pesados na hora.</p>
+</div></section>
 <section class="hist fade" id="historia"><div class="w">
 <p class="kick">71 anos de Brasil profundo</p>
 <div class="pair">
@@ -158,7 +174,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="links fade"><div class="w">
 <a class="l" href="#cardapio"><small>01</small><span>Ver cardápio</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
 <a class="l" data-wa="encomendas" href="https://wa.me/5521971499387?text=Quero%20fazer%20uma%20encomenda" target="_blank" rel="noopener"><small>02</small><span>Encomendas e panelões</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
-<a class="l" data-wa="emporio" href="https://wa.me/5521971499387?text=Quero%20comprar%20no%20emp%C3%B3rio" target="_blank" rel="noopener"><small>03</small><span>Empório: tucupi, jambu, farinha</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+<a class="l" data-wa="emporio" href="https://wa.me/5521971499387?text=Quero%20comprar%20no%20emp%C3%B3rio" target="_blank" rel="noopener"><small>03</small><span>Empório: açaí, peixes, tucupi e jambu por quilo</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
 </div></section>
 
 <section class="menu" id="cardapio"><div class="w">
@@ -181,8 +197,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="loc fade">
 <div class="grid"><img src="img/fachada-loc-4x5.webp" width="765" height="956" alt="Fachada do Arataca na Rua Domingos Ferreira, 41" loading="lazy">
 <div class="txt"><p class="kick">No meio de Copacabana</p><h2 class="slab">R. Domingos Ferreira, 41<br>Loja B · Copacabana</h2>
-<p class="hrs">Ter a dom · 11h às 22h</p>
-<p>Restaurante paraense em Copacabana, Rio de Janeiro. Delivery, encomendas e empório com tucupi, jambu e farinha. Entrega na Zona Sul, na Barra e em boa parte do Rio.</p>
+<p class="hrs">Ter a sáb · 11h às 20h<br>Dom · 11h às 17h</p>
+<p>Restaurante paraense em Copacabana, Rio de Janeiro. Delivery, encomendas e empório com açaí, tucupi, jambu, peixes da Amazônia e farinha. Entrega em Copacabana e na Zona Sul; Barra e outros bairros por Uber.</p>
 <a class="btn wa" href="https://www.google.com/maps/search/?api=1&query=Arataca%2C%20Rua%20Domingos%20Ferreira%2041%2C%20Copacabana" target="_blank" rel="noopener" onclick="track('FindLocation',{content_name:'como_chegar'})"><span>Como chegar</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div></div>
 <div class="mapas">
 <figure><iframe title="Mapa: Arataca, Rua Domingos Ferreira 41, Copacabana" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Arataca,+Rua+Domingos+Ferreira+41,+Copacabana,+Rio+de+Janeiro&z=16&output=embed"></iframe><figcaption>R. Domingos Ferreira, 41 · Copacabana</figcaption></figure>
