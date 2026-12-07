@@ -43,6 +43,7 @@ img{display:block;max-width:100%}a{color:inherit}
 .cap{font-size:12px;letter-spacing:.24em;text-transform:uppercase}
 .bleed{position:relative;overflow:hidden;background:var(--navy);color:var(--ivory);height:90svh;min-height:520px}
 .bleed.tall{height:100svh}
+@media(min-width:900px){.bleed.lowres{height:auto;min-height:0;aspect-ratio:819/480;max-width:960px;margin:48px auto}.bleed.lowres>img{transform:none}}
 .bleed>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);will-change:transform}
 .bleed .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,28,26,.75),rgba(28,28,26,.15) 45%,transparent)}
 .bleed .fr{position:absolute;inset:16px;border:1px solid rgba(246,241,231,.7);pointer-events:none}
@@ -115,7 +116,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <h1 class="d">Seus momentos mais importantes merecem uma <em>ilha</em>.</h1>
 <a class="lnk" href="#garantir-data" onclick="track('ViewContent',{content_name:'hero_garantir_data'})">Quero garantir minha data</a></div></div></section>
 
-<section class="bleed"><img data-px src="img/piscina.jpg" alt="Piscina no gramado de frente para a baía" loading="lazy"><div class="sh"></div><div class="fr"></div>
+<section class="bleed lowres"><img data-px src="img/piscina.jpg" width="819" height="480" alt="Piscina no gramado de frente para a baía" loading="lazy"><div class="sh"></div><div class="fr"></div>
 <div class="tx"><div class="in reveal"><h2 class="d">A piscina de frente para a <em>baía</em>.</h2></div></div></section>
 
 <section class="pad"><div class="duo"><div class="ph reveal"><img src="img/salaestar.jpg" alt="Sala de estar integrada" loading="lazy"></div><div class="ph reveal"><img src="img/jantar.jpg" alt="Mesa de jantar para o grupo" loading="lazy"></div></div>
