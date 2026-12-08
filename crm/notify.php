@@ -5,6 +5,8 @@ $j = json_decode(file_get_contents('php://input'), true) ?: [];
 if (($j['k'] ?? '') !== 'ca67745252019d2ae7e01a946458cb7b56e16c69') { http_response_code(403); exit; }
 $biz = ['praia' => 'Praia Shopping', 'angra' => 'Casa Amarela', 'arataca' => 'Arataca', 'somar' => 'SOMAR'][$j['business'] ?? ''] ?? 'CRM';
 $to = array_filter(array_map('trim', (array)($j['to'] ?? [])), fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
+$ok_to = ['matheus.muradas9@gmail.com','gabrieelsouzah@gmail.com'];
+$to = array_values(array_filter($to, fn($e) => in_array(strtolower($e), $ok_to, true) || str_ends_with(strtolower($e), '@somarmarketing.com')));
 if (!$to) $to = ['matheus.muradas9@gmail.com'];
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $wa = preg_replace('/\D/', '', $j['wa_id'] ?? '');
