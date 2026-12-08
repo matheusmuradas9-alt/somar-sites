@@ -1,0 +1,108 @@
+create or replace function public.crm_origem(p_business text, p_body text) returns text language sql immutable as $o$
+select case
+ when p_business = 'praia' and p_body ilike 'Olá! Quero saber das lojas%' then 'O1 Site'
+ when p_business = 'angra' and (p_body ilike '%site%' or p_body ilike '%garantir%' or p_body ilike '%noites%') then 'O1 Site'
+ when p_business = 'angra' and (p_body ilike '%airbnb%' or p_body ilike '%booking%') then 'O3 Marketplace'
+ when p_business = 'arataca' and p_body ilike '%restaurante%hotel%' then 'O4 Atacado'
+ else 'WhatsApp orgânico' end $o$;
+
+-- campos obrigatórios e opcionais por negócio: [chave, pergunta]
+create or replace function public.crm_req_fields(b text) returns jsonb language sql immutable as $r$
+select case b
+ when 'praia' then '[["nome","Pra eu te atender melhor: com quem eu falo? 🙂"],["marca","Prazer, {nome}! Qual é o nome da sua marca?"],["segmento","E qual é o segmento da {marca}? (moda, beleza, alimentação, acessórios, serviços…)"]]'
+ when 'angra' then '[["nome","Com quem eu falo? 🙂"],["datas","Prazer, {nome}! Quais datas vocês têm em mente (chegada e saída)? Se tiver flexibilidade de um ou dois dias, me fala."],["pessoas","Quantas pessoas, contando crianças? São 6 suítes: 12 pessoas confortáveis, e até 18 com as camas extras."],["ocasiao","E o que vocês vão celebrar? Aniversário, Réveillon, encontro de família, evento da empresa…"]]'
+ when 'arataca' then '[["nome","Com quem eu falo? 🙂"]]'
+ else '[]' end::jsonb $r$;
+
+create or replace function public.crm_lead_val(l crm_leads, k text) returns text language sql stable as $v$
+select nullif(trim(case k when 'nome' then l.name when 'marca' then nullif(l.company, l.name) when 'segmento' then coalesce(l.segment, l.fields->>'segmento')
+  when 'email' then l.email when 'instagram' then l.instagram else l.fields->>k end),'') $v$;
+
+create or replace function public.crm_bot_collect(b text, w text, p_msg text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $f$
+declare l crm_leads; st text; req jsonb := crm_req_fields(b); it jsonb; k text; q text; v text; miss text; f jsonb; site text; em text; ig text;
+begin
+  select * into l from crm_leads where business = b and wa_id = w;
+  if l.id is null or l.bot_paused or coalesce(l.origem,'') like 'O6%' or not coalesce((select enabled from crm_bot_cfg where business = b), false) then return false; end if;
+  st := coalesce(l.bot_step,'');
+  if crm_norm(p_msg) ~ '(atendente|humano|reclama|problema|cancel|reembols|estorno|procon|advogad)' then return false; end if;
+  if st <> '' and st not like 'coleta%' then return false; end if;
+  f := coalesce(l.fields,'{}');
+
+  -- 1) guardar a resposta da pergunta anterior
+  if st like 'coleta:%' then
+    k := substring(st from 8); v := left(trim(p_msg), 200);
+    if k = 'nome' then
+      v := trim(regexp_replace(v, '^(oi|ola|olá|bom dia|boa tarde|boa noite)?[,!. ]*(aqui (é|e) |sou (o|a) |meu nome (é|e) |me chamo |é (o|a) |e (o|a) )?', '', 'i'));
+      v := initcap(split_part(regexp_replace(v,'[,.!].*$',''),' ',1) || coalesce(' '||nullif(split_part(regexp_replace(v,'[,.!].*$',''),' ',2),''),''));
+      update crm_leads set name = left(v,80) where id = l.id;
+    elsif k = 'marca' then update crm_leads set company = v where id = l.id;
+    elsif k = 'segmento' then update crm_leads set segment = v, fields = f || jsonb_build_object('segmento', v) where id = l.id;
+    else update crm_leads set fields = f || jsonb_build_object(k, v) where id = l.id;
+    end if;
+  elsif st = 'coleta_opc' then
+    em := substring(p_msg from '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}');
+    ig := substring(p_msg from '(?:^|\s)@([A-Za-z0-9._]{2,30})');
+    update crm_leads set email = coalesce(em, email), instagram = coalesce(case when ig is not null then '@'||ig end, instagram) where id = l.id;
+  else
+    -- primeiro contato: se nada falta, segue o fluxo normal
+    miss := null;
+    for it in select * from jsonb_array_elements(req) loop
+      if crm_lead_val(l, it->>0) is null then miss := it->>0; exit; end if;
+    end loop;
+    if miss is null then return false; end if;
+    update crm_leads set fields = f || jsonb_build_object('primeira_msg', p_msg, 'coletou', true) where id = l.id;
+    perform crm_out(b, w, 'text', case b when 'praia' then 'Oii! Tudo bem? Aqui é o Matheus, do *Praia Shopping Barra* 🌊'
+      when 'angra' then 'Oi! Tudo bem? Aqui é da *Casa Amarela*, na ponta da Ilha do Cavaco, em Angra 🌊'
+      else 'Oi! Tudo bem? Aqui é do *Arataca*, comida do Pará em Copacabana desde 1955 🌿' end);
+  end if;
+
+  -- 2) próxima pergunta obrigatória que falta
+  select * into l from crm_leads where id = l.id; f := coalesce(l.fields,'{}');
+  for it in select * from jsonb_array_elements(req) loop
+    if crm_lead_val(l, it->>0) is null then
+      q := replace(replace(it->>1, '{nome}', coalesce(split_part(l.name,' ',1),'')), '{marca}', coalesce(crm_lead_val(l,'marca'),'sua marca'));
+      q := replace(q, 'Prazer, !', 'Prazer!');
+      perform crm_out(b, w, 'text', q);
+      update crm_leads set bot_step = 'coleta:'||(it->>0) where id = l.id;
+      return true;
+    end if;
+  end loop;
+
+  -- 3) opcionais: um empurrão só, antes de avançar
+  if st <> 'coleta_opc' and b in ('praia','angra') and (l.email is null or (b = 'praia' and l.instagram is null)) then
+    perform crm_out(b, w, 'text', case b when 'praia' then 'Anotado! Se quiser, me passa também o e-mail e o @ do Instagram da marca, que eu já deixo tudo no seu cadastro (se preferir, pode pular 😉)'
+      else 'Anotado! Se quiser, me passa um e-mail para eu te mandar a proposta por lá também (se preferir, pode pular 😉)' end);
+    update crm_leads set bot_step = 'coleta_opc' where id = l.id;
+    return true;
+  end if;
+
+  -- 4) cadastro completo: segue o fluxo de cada negócio
+  insert into crm_lead_events (lead_id, kind, description) values (l.id, 'robo', 'Cadastro coletado pelo WhatsApp');
+  if b = 'praia' then
+    site := 'https://praiashoppingbarra.com.br';
+    perform crm_out(b, w, 'text', 'Perfeito, '||split_part(l.name,' ',1)||'! Pra você ver como é por dentro:');
+    perform crm_out(b, w, 'image', 'Nossa galeria na Olegário Maciel, entre a praia e o metrô Jardim Oceânico', site||'/img/wa/fachada.jpg');
+    perform crm_out(b, w, 'image', 'Algumas das 15 marcas que já estão aqui', site||'/img/wa/vitrine.jpg');
+    perform crm_out(b, w, 'text', 'Mais fotos das vitrines: https://instagram.com/praiashoppingbarra · e o site: '||site);
+    perform crm_out(b, w, 'text', 'Me conta rapidinho: hoje a '||crm_lead_val(l,'marca')||' vende mais pelo online, em feira/evento ou já tem loja?');
+    update crm_leads set bot_step = 'situacao' where id = l.id;
+  elsif b = 'angra' then
+    update crm_leads set bot_step = 'ocasiao' where id = l.id;
+    perform crm_bot_handle(b, w, f->>'ocasiao', array['text']);
+  else
+    update crm_leads set bot_step = null where id = l.id;
+    perform crm_bot_handle(b, w, coalesce(f->>'primeira_msg','oi'), array['text']);
+  end if;
+  return true;
+end $f$;
+
+do $d$ declare src text; begin
+  src := pg_get_functiondef('public.crm_tick()'::regprocedure);
+  if position('crm_bot_collect' in src) = 0 then
+    src := replace(src, 'perform crm_bot_handle(r.business, r.wa_id,', 'if not crm_bot_collect(r.business, r.wa_id, (select string_agg(body, chr(10) order by id) from wa_messages where id = any(r.mids))) then
+      perform crm_bot_handle(r.business, r.wa_id,');
+    src := replace(src, '(select array_agg(coalesce(type,''text'')) from wa_messages where id = any(r.mids)));', '(select array_agg(coalesce(type,''text'')) from wa_messages where id = any(r.mids))); end if;');
+    execute src;
+  end if;
+end $d$;
