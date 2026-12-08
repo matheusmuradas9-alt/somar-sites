@@ -4,7 +4,7 @@ return [
  'from' => 'contato@praiashoppingbarra.com.br',
  'from_name' => 'Praia Shopping Barra',
  'alertas' => ['matheus.muradas9@gmail.com','somaagenciamkt@somarmarketing.com'],
- 'crm' => 'https://linha-dagua-prospeccao-ativa.lovable.app/funil',
+ 'crm' => 'https://somarmarketing.com/crm/',
  'confirmacao' => [
   'assunto' => '{nome}, recebemos seu interesse no Praia Shopping',
   'html' => '<div style="background:#F4F3FA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
