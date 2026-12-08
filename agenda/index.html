@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendar</title><meta name="robots" content="noindex">
+<style>
+:root{--c:#0e6e6e;--bg:#f7f5f0;--t:#1d1d1b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}h1{font-size:1.5rem;margin:.2em 0}p.s{color:#555;margin:.2em 0 1.4em}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.day{flex:0 0 auto;border:1px solid #ccc;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-align:center;font-size:.9rem}
+.day.on,.slot.on{background:var(--c);color:#fff;border-color:var(--c)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.slot{border:1px solid #ccc;background:#fff;border-radius:8px;padding:10px 0;cursor:pointer;font-size:1rem}
+.slot:disabled{opacity:.35;cursor:default;text-decoration:line-through}
+label{display:block;font-size:.9rem;margin:12px 0 4px}input,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
+button.go{margin-top:18px;width:100%;padding:14px;border:0;border-radius:10px;background:var(--c);color:#fff;font-size:1.05rem;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5}.msg{margin-top:14px;padding:12px;border-radius:8px;display:none}.ok{background:#e3f4ea;display:block}.er{background:#fde8e8;display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body><main id="app"><p>Carregando…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://wyqbtqqtpkbtmjkcrlxf.supabase.co','sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE');
+const q=new URLSearchParams(location.search),lead=q.get('l'),app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function spTime(d,h){/* data local de SP (UTC-3) */return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),h+3,0,0));}
+async function init(){
+  const {data,error}=await sb.rpc('agenda_info',{p_lead:lead,p_business:q.get('b')});
+  if(error||!data||!data.business){app.innerHTML='<h1>Link inválido</h1><p class="s">Peça um novo link pelo WhatsApp.</p>';return}
+  data.business==='praia'?praia(data):angra(data);
+}
+function contactFields(info){return info.has_phone?'':`<label>Seu nome</label><input id="nm" autocomplete="name"><label>WhatsApp (com DDD)</label><input id="ph" inputmode="tel" autocomplete="tel">`}
+function contact(info){return info.has_phone?{n:null,p:null}:{n:document.getElementById('nm').value,p:document.getElementById('ph').value}}
+function praia(info){
+  document.title='Visita · Praia Shopping Barra';
+  const taken=new Set(info.taken.map(t=>new Date(t.s).getTime()));
+  const days=[];const d0=new Date();for(let i=0;days.length<12;i++){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);if(d.getDay()!==0)days.push(d)}
+  let selD=null,selT=null;
+  app.innerHTML=`<h1>${info.name?esc(info.name)+', escolha':'Escolha'} o melhor horário ☕</h1><p class="s">Visita de 20 minutos ao Praia Shopping Barra · Av. Olegário Maciel, 484</p>
+  <div class="days">${days.map((d,i)=>`<button class="day" data-i="${i}">${d.toLocaleDateString('pt-BR',{weekday:'short'})}<br><b>${d.getDate()}/${d.getMonth()+1}</b></button>`).join('')}</div>
+  <div class="slots" id="sl"></div>${contactFields(info)}<button class="go" id="go" disabled>Confirmar visita</button><div class="msg" id="m"></div>`;
+  const sl=document.getElementById('sl'),go=document.getElementById('go');
+  app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{app.querySelectorAll('.day').forEach(x=>x.classList.remove('on'));b.classList.add('on');selD=days[+b.dataset.i];selT=null;go.disabled=true;
+    const hmax=selD.getDay()===6?15:18,min=Date.now()+2*3600e3;let h='';
+    for(let x=10;x<=hmax;x++){const t=spTime(selD,x);const off=t.getTime()<min||taken.has(t.getTime());h+=`<button class="slot" ${off?'disabled':''} data-t="${t.toISOString()}">${x}h</button>`}
+    sl.innerHTML=h;sl.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{sl.querySelectorAll('.slot').forEach(x=>x.classList.remove('on'));s.classList.add('on');selT=s.dataset.t;go.disabled=false})});
+  go.onclick=async()=>{const c=contact(info),m=document.getElementById('m');go.disabled=true;
+    const {error}=await sb.rpc('agenda_book',{p_business:'praia',p_lead:lead,p_name:c.n,p_phone:c.p,p_start:selT});
+    if(error){m.className='msg er';m.textContent=error.message;go.disabled=false;return}
+    app.innerHTML=`<h1>Visita confirmada ✅</h1><p class="s">${new Date(selT).toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})}<br>Av. Olegário Maciel, 484 · Barra da Tijuca</p><p>A confirmação também foi para o seu WhatsApp. Até lá!</p>`}
+}
+function angra(info){
+  document.title='Garantir minha data · Casa Amarela';document.documentElement.style.setProperty('--c','#c9971c');
+  const today=new Date().toISOString().slice(0,10);
+  app.innerHTML=`<h1>${info.name?esc(info.name)+', qual':'Qual'} é a sua data? 🌊</h1><p class="s">Casa Amarela · Ilha do Cavaco, Angra dos Reis. A casa toda só para o seu grupo.</p>
+  <div class="row"><div><label>Chegada</label><input type="date" id="a" min="${today}"></div><div><label>Saída</label><input type="date" id="b" min="${today}"></div></div>
+  <label>Quantas pessoas? (até 18)</label><input type="number" id="p" min="1" max="18" value="10">
+  <label>O que vocês vão celebrar?</label><input id="o" placeholder="Aniversário, Réveillon, família…">${contactFields(info)}
+  <button class="go" id="go">Garantir minha data</button><div class="msg" id="m"></div>`;
+  const go=document.getElementById('go');
+  go.onclick=async()=>{const a=document.getElementById('a').value,b=document.getElementById('b').value,m=document.getElementById('m');
+    if(!a||!b||b<=a){m.className='msg er';m.textContent='Escolha a chegada e a saída.';return}
+    const c=contact(info);go.disabled=true;
+    const {error}=await sb.rpc('agenda_book',{p_business:'angra',p_lead:lead,p_name:c.n,p_phone:c.p,p_start:a+'T14:00:00-03:00',p_end:b+'T12:00:00-03:00',p_people:+document.getElementById('p').value||null,p_notes:document.getElementById('o').value||null});
+    if(error){m.className='msg er';m.textContent=error.message;go.disabled=false;return}
+    app.innerHTML=`<h1>Pedido recebido ✅</h1><p class="s">Estamos conferindo a agenda e já te mandamos o valor pelo WhatsApp para garantir sua data.</p>`}
+}
+init();
+</script></body></html>
