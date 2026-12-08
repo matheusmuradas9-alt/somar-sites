@@ -33,7 +33,7 @@ header nav button.on{background:#fff;color:var(--navy)}header select{background:
 .tag{display:inline-block;background:var(--bruma);color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px}
 /* funil */
 #v-pipe{flex-direction:column;padding:12px;gap:10px;min-height:0}#v-pipe .tb{display:flex;gap:6px;justify-content:flex-end}#v-pipe .cols{display:flex;gap:12px;align-items:flex-start;overflow:auto;flex:1;min-height:0}
-#v-sheet,#v-test,#v-cfg{padding:20px;overflow:auto;flex-direction:column;align-items:flex-start}
+#v-sheet,#v-agenda,#v-test,#v-cfg{padding:20px;overflow:auto;flex-direction:column;align-items:flex-start}
 .col{background:#eaeef3;border-radius:12px;min-width:250px;width:250px;display:flex;flex-direction:column;max-height:100%}.col h3{margin:0;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between}.col .cards{padding:0 8px 8px;overflow:auto;min-height:40px;display:flex;flex-direction:column;gap:6px}.col.drop{outline:2px dashed var(--navy)}
 .card{background:#fff;border-radius:10px;padding:9px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;font-size:14px}.card .s{color:var(--mute);font-size:12px;margin-top:2px}.card .hot{color:var(--hot);font-weight:600}
 /* equipe */
@@ -71,10 +71,10 @@ function login(msg){$('#app').innerHTML=`<div id="login"><b>SOMAR CRM</b><p styl
   $('#lm').textContent=error?'Não foi possível: '+error.message:'Pronto! Abra o link que enviamos para '+email+'.';$('#go').disabled=false}}
 
 function shell(){const bizOpts=Object.entries(BIZ).filter(([k])=>!me.businesses||me.businesses.includes(k));
- $('#app').outerHTML=`<header><b>SOMAR CRM</b><nav><button data-v="chat">Conversas</button><button data-v="pipe">Funil</button><button data-v="sheet">Planilha</button>${me.role==='admin'?'<button data-v="test">Testar funil</button><button data-v="cfg">Configurações</button><button data-v="team">Equipe</button>':''}</nav>
+ $('#app').outerHTML=`<header><b>SOMAR CRM</b><nav><button data-v="chat">Conversas</button><button data-v="pipe">Funil</button><button data-v="sheet">Planilha</button><button data-v="agenda">Agenda</button>${me.role==='admin'?'<button data-v="test">Testar funil</button><button data-v="cfg">Configurações</button><button data-v="team">Equipe</button>':''}</nav>
  <div class="bz">${bizOpts.map(([k,v])=>`<button data-b="${k}" class="${k===biz?'on':''}">${v}</button>`).join('')}</div><button class="hb" id="rf" title="Atualizar">↻ Atualizar</button><button class="hb" id="out">Sair</button></header>
  <section class="view" id="v-chat"><div id="list"></div><section id="conv"><div class="empty">Escolha uma conversa.</div></section><aside id="lead"><div class="empty">O lead aparece aqui.</div></aside></section>
- <section class="view" id="v-pipe"></section><section class="view" id="v-team"></section><section class="view" id="v-sheet"></section><section class="view" id="v-test"></section><section class="view" id="v-cfg"></section><dialog id="dlg"><div class="in" id="dlgin"></div></dialog>`;
+ <section class="view" id="v-pipe"></section><section class="view" id="v-team"></section><section class="view" id="v-sheet"></section><section class="view" id="v-agenda"></section><section class="view" id="v-test"></section><section class="view" id="v-cfg"></section><dialog id="dlg"><div class="in" id="dlgin"></div></dialog>`;
  $$('header nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
  $$('.bz button').forEach(b=>b.onclick=()=>{biz=b.dataset.b;localStorage.setItem('crm_biz',biz);$$('.bz button').forEach(x=>x.classList.toggle('on',x===b));cur=null;$('#v-chat').classList.remove('open');$('#conv').innerHTML='<div class="empty">Escolha uma conversa.</div>';$('#lead').innerHTML='';reload()});
  $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Atualizando…';await sb.rpc('wa_sync');await reload();b.textContent='✓ Atualizado';setTimeout(()=>{b.disabled=false;b.textContent='↻ Atualizar'},1500)};
@@ -83,7 +83,7 @@ function shell(){const bizOpts=Object.entries(BIZ).filter(([k])=>!me.businesses|
  setInterval(()=>{if(cur)sb.rpc('wa_sync').then(()=>loadConv())},15000);
  go(['team','test','cfg'].includes(view)&&me.role!=='admin'?'chat':view)}
 function go(v){view=v;localStorage.setItem('crm_view',v);$$('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));reload()}
-async function reload(){await Promise.all([loadStages(),loadLeads(),loadQR()]);if(view==='chat'){await loadList();if(cur){loadConv();renderLead()}}else if(view==='pipe')renderPipe();else if(view==='team')renderTeam();else if(view==='sheet')renderSheet();else if(view==='test')renderTest();else if(view==='cfg')renderCfg()}
+async function reload(){await Promise.all([loadStages(),loadLeads(),loadQR()]);if(view==='chat'){await loadList();if(cur){loadConv();renderLead()}}else if(view==='pipe')renderPipe();else if(view==='team')renderTeam();else if(view==='sheet')renderSheet();else if(view==='agenda')renderAgenda();else if(view==='test')renderTest();else if(view==='cfg')renderCfg()}
 async function loadStages(){const {data}=await sb.from('crm_stages').select('*').eq('business',biz).order('position');stages=data||[]}
 async function loadLeads(){const {data}=await sb.from('crm_leads').select('*').eq('business',biz).order('updated_at',{ascending:false}).limit(1000);leads=data||[]}
 async function loadQR(){const {data}=await sb.from('crm_quick_replies').select('*').eq('business',biz).order('position');qrs=data||[]}
@@ -124,7 +124,8 @@ async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id==
   if($('#mk'))$('#mk').onclick=async()=>{const c=contacts.find(x=>x.wa_id===cur)||{};await sb.from('crm_leads').insert({business:biz,wa_id:cur,name:c.name,phone:'+'+cur,stage_id:stages[0]&&stages[0].id,origem:'WhatsApp'});await loadLeads();renderLead()};return}
  const ro=can(true)?'':'disabled';const {data:ev}=await sb.from('crm_lead_events').select('*').eq('lead_id',l.id).order('at',{ascending:false}).limit(30);
  const qk=(QF[biz]||[]).map(x=>x[0]);const extra=Object.entries(l.fields||{}).filter(([k,v])=>v!==''&&v!==null&&!qk.includes(k)&&!['user_agent','fbp','fbc','event_id','form'].includes(k));
- box.innerHTML=`<label class="f"><span>Etapa</span><select id="ld_stage" ${ro}>${stages.map(s=>`<option value="${s.id}" ${s.id===l.stage_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+ const BOT=biz!=='somar'?`<div class="kv" style="background:${l.bot_paused?'#fff4e0':'#e3f4ea'};padding:8px 10px;border-radius:8px;margin-bottom:10px">🤖 Robô: <b>${l.bot_paused?'pausado (atendimento humano)':'ativo'}</b>${l.bot_step&&l.bot_step!=='humano'?' · etapa '+esc(l.bot_step):''}${can(true)?`<br><button class="btn s l" id="bot_tg">${l.bot_paused?'Devolver ao robô':'Pausar robô'}</button> <button class="btn s l" id="bot_rs" title="Recomeça o fluxo do zero na próxima mensagem do cliente">Reiniciar fluxo</button>`:''}</div>`:'';
+ box.innerHTML=BOT+`<label class="f"><span>Etapa</span><select id="ld_stage" ${ro}>${stages.map(s=>`<option value="${s.id}" ${s.id===l.stage_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
  ${['name:Nome','company:Empresa / marca','email:E-mail','instagram:Instagram','segment:Segmento','temperature:Temperatura','next_follow_up:Próximo follow-up','value:Valor (R$)'].map(x=>{const[k,lab]=x.split(':');return`<label class="f"><span>${lab}</span><input data-k="${k}" ${k==='next_follow_up'?'type="date"':k==='value'?'type="number" step="0.01"':''} value="${esc(l[k]??'')}" ${ro}></label>`}).join('')}
  <label class="f"><span>Etiquetas (separe por vírgula)</span><input data-k="tags" value="${esc((l.tags||[]).join(', '))}" ${ro}></label>
  <label class="f"><span>Notas</span><textarea data-k="notes" rows="4" ${ro}>${esc(l.notes||'')}</textarea></label>
@@ -136,6 +137,8 @@ async function renderLead(id){const box=$('#lead');let l=id?leads.find(x=>x.id==
  <h4>Histórico</h4>${(ev||[]).map(e=>`<div class="ev">${new Date(e.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc(e.description)}${e.by_email?' · '+esc(e.by_email.split('@')[0]):''}</div>`).join('')||'<div class="kv">—</div>'}
  ${!cur&&l.wa_id?`<p><button class="btn s l" onclick="openFromLead('${esc(l.wa_id)}')">Abrir conversa</button></p>`:''}`;
  if(!can(true))return;
+ if($('#bot_tg'))$('#bot_tg').onclick=async()=>{const u=l.bot_paused?{bot_paused:false,tags:(l.tags||[]).filter(t=>t!=='Precisa humano')}:{bot_paused:true};await sb.from('crm_leads').update(u).eq('id',l.id);await loadLeads();renderLead(id)};
+ if($('#bot_rs'))$('#bot_rs').onclick=async()=>{await sb.from('crm_leads').update({bot_paused:false,bot_step:null,tags:(l.tags||[]).filter(t=>t!=='Precisa humano')}).eq('id',l.id);await loadLeads();renderLead(id)};
  $('#ld_stage').onchange=async e=>{await sb.from('crm_leads').update({stage_id:+e.target.value}).eq('id',l.id);await loadLeads();renderLead(id);renderList&&cur&&renderList()};
  $('#ld_save').onclick=async()=>{const u={};$$('#lead [data-k]').forEach(i=>{let v=i.value.trim();if(i.dataset.k==='tags')v=v?v.split(',').map(s=>s.trim()).filter(Boolean):[];else if(v==='')v=null;u[i.dataset.k]=v});
   const f={...(l.fields||{})};$$('#lead [data-q]').forEach(i=>{const v=i.value.trim();if(v)f[i.dataset.q]=v;else delete f[i.dataset.q]});u.fields=f;
@@ -197,6 +200,17 @@ async function tplDlg(w){const {data}=await sb.from('crm_wa_templates').select('
 
 /* ---------- planilha ---------- */
 const SHEET='https://docs.google.com/spreadsheets/d/1kQju5x_l26OqK1K5BRkg1scVdjHNEXutXqDIYpFiWWU/edit';
+async function renderAgenda(){const v=$('#v-agenda');const link='https://somarmarketing.com/agenda/?b='+biz;
+ if(!['praia','angra'].includes(biz)){v.innerHTML='<h2 style="margin:0">Agenda</h2><p class="kv">A agenda online existe para o Praia Shopping (visitas) e a Casa Amarela (datas).</p>';return}
+ const {data}=await sb.from('crm_bookings').select('*').eq('business',biz).order('start_at',{ascending:true}).limit(300);const rows=data||[];
+ const f=d=>d?new Date(d).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:biz==='praia'?'2-digit':undefined,minute:biz==='praia'?'2-digit':undefined,timeZone:'America/Sao_Paulo'}):'—';
+ const now=Date.now();
+ v.innerHTML=`<h2 style="margin:0">Agenda · ${BIZ[biz]}</h2><p class="kv">Página pública: <a href="${link}" target="_blank">${link}</a> · para um lead, o robô manda o link com o lead já identificado.</p>
+ <table class="sh"><thead><tr><th>${biz==='praia'?'Visita':'Chegada'}</th>${biz==='angra'?'<th>Saída</th><th>Pessoas</th>':''}<th>Nome</th><th>WhatsApp</th><th>Obs.</th><th>Status</th><th></th></tr></thead><tbody>
+ ${rows.filter(r=>new Date(r.end_at||r.start_at).getTime()>now-864e5).map(r=>`<tr><td>${f(r.start_at)}</td>${biz==='angra'?`<td>${f(r.end_at)}</td><td>${r.people??'—'}</td>`:''}<td>${esc(r.name||'—')}</td><td>${r.phone?`<a href="https://wa.me/${esc(r.phone.replace(/\D/g,''))}" target="_blank">${esc(r.phone)}</a>`:'—'}</td><td>${esc(r.notes||'')}</td><td><b>${esc(r.status)}</b></td>
+ <td>${can(true)?`${r.status!=='confirmado'?`<button class="btn s" data-bk="${r.id}" data-st="confirmado">Confirmar</button> `:''}${r.status!=='cancelado'?`<button class="btn s l" data-bk="${r.id}" data-st="cancelado">Cancelar</button>`:''}`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="kv">Nenhum agendamento.</td></tr>'}
+ </tbody></table>`;
+ $$('#v-agenda [data-bk]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('crm_bookings').update({status:b.dataset.st}).eq('id',b.dataset.bk);if(error)alert(error.message);renderAgenda()})}
 function renderSheet(){const v=$('#v-sheet');const by={};leads.forEach(l=>{by[l.stage_id]=(by[l.stage_id]||0)+1});
  v.innerHTML=`<h2 style="margin:0">Planilha espelho</h2><div class="box"><p>A planilha no Google Drive lê o CRM sozinha (abas Todos, Praia Shopping, Casa Amarela e Arataca) e se atualiza ao ser aberta e cerca de 1 vez por hora. Ela é só cópia de segurança e leitura: as mudanças são feitas aqui no CRM.</p>
  <p><a class="btn" href="${SHEET}" target="_blank" rel="noopener" style="text-decoration:none">Abrir planilha</a></p><p class="kv">Na primeira vez, se aparecer "#REF!" com o aviso "Permitir acesso", clique em Permitir acesso na célula A1 de cada aba.</p></div>
