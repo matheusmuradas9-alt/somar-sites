@@ -1,0 +1,179 @@
+-- Sistema de e-mails do CRM: modelos por negócio, fila, envio pelo PHP da Hostinger (sem segredo: token por e-mail)
+create table if not exists public.crm_email_templates (
+  business text not null,
+  kind text not null,              -- confirmacao | proposta | transacao
+  name text not null,
+  from_email text not null,
+  from_name text not null,
+  subject text not null,
+  html text not null,
+  active boolean not null default true,
+  auto boolean not null default false, -- dispara sozinho (confirmação de formulário)
+  updated_at timestamptz not null default now(),
+  primary key (business, kind)
+);
+
+create table if not exists public.crm_emails (
+  id bigserial primary key,
+  lead_id uuid references public.crm_leads(id) on delete set null,
+  business text not null,
+  kind text not null,
+  to_email text not null,
+  from_email text not null,
+  from_name text not null,
+  subject text not null,
+  html text not null,
+  status text not null default 'queued', -- queued | sending | sent | failed
+  token uuid not null default gen_random_uuid(),
+  tries int not null default 0,
+  error text,
+  created_by text,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+create index if not exists crm_emails_lead on public.crm_emails(lead_id);
+create index if not exists crm_emails_status on public.crm_emails(status);
+
+alter table public.crm_email_templates enable row level security;
+alter table public.crm_emails enable row level security;
+drop policy if exists tpl_admin on public.crm_email_templates;
+create policy tpl_admin on public.crm_email_templates for all to authenticated
+  using (exists (select 1 from crm_admins a where a.email = auth.jwt()->>'email'))
+  with check (exists (select 1 from crm_admins a where a.email = auth.jwt()->>'email'));
+drop policy if exists em_admin on public.crm_emails;
+create policy em_admin on public.crm_emails for select to authenticated
+  using (exists (select 1 from crm_admins a where a.email = auth.jwt()->>'email'));
+
+-- números de noites a partir de "26/12/2026 a 02/01/2027"
+create or replace function public.crm_noites(p text) returns int language plpgsql immutable as $f$
+declare d1 date; d2 date; m text[];
+begin
+  m := regexp_match(coalesce(p,''), '(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\D+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?');
+  if m is null then return null; end if;
+  d1 := make_date(coalesce(nullif(m[3],'')::int, extract(year from now())::int) + case when length(coalesce(m[3],''))=2 then 2000 else 0 end, m[2]::int, m[1]::int);
+  d2 := make_date(coalesce(nullif(m[6],'')::int, extract(year from d1)::int) + case when length(coalesce(m[6],''))=2 then 2000 else 0 end, m[5]::int, m[4]::int);
+  if d2 <= d1 then d2 := d2 + interval '1 year'; end if;
+  return d2 - d1;
+exception when others then return null;
+end $f$;
+
+-- preenche {campos} do modelo com os dados do lead
+create or replace function public.crm_email_fill(t text, l crm_leads) returns text language plpgsql stable as $f$
+declare n int := crm_noites(l.fields->>'datas'); h text := t; v numeric;
+begin
+  v := case when l.business = 'angra' and n is not null then n * 5000 end;
+  h := replace(h, '{nome}', coalesce(nullif(split_part(coalesce(l.name,''),' ',1),''), 'tudo bem'));
+  h := replace(h, '{nome_completo}', coalesce(l.name,''));
+  h := replace(h, '{marca}', coalesce(nullif(l.company, l.name), 'sua marca'));
+  h := replace(h, '{segmento}', coalesce(l.segment, ''));
+  h := replace(h, '{email}', coalesce(l.email, ''));
+  h := replace(h, '{datas}', coalesce(l.fields->>'datas', 'as datas combinadas'));
+  h := replace(h, '{pessoas}', coalesce(l.fields->>'pessoas', ''));
+  h := replace(h, '{ocasiao}', coalesce(l.fields->>'ocasiao', ''));
+  h := replace(h, '{noites}', coalesce(n::text, '—'));
+  h := replace(h, '{valor_total}', coalesce('R$ ' || to_char(coalesce(nullif(l.value,0), v), 'FM999G999G990', 'NLS_NUMERIC_CHARACTERS = '',.'''), 'a confirmar'));
+  h := replace(h, '{valor_sinal}', coalesce('R$ ' || to_char(coalesce(nullif(l.value,0), v) * 0.2, 'FM999G999G990', 'NLS_NUMERIC_CHARACTERS = '',.'''), 'a confirmar'));
+  h := replace(h, '{observacoes}', coalesce(replace(l.notes, chr(10), '<br>'), ''));
+  h := replace(h, '{agenda}', 'https://somarmarketing.com/agenda/?b=' || l.business || '&l=' || l.id);
+  return h;
+end $f$;
+
+-- prévia (para o CRM) sem enfileirar
+create or replace function public.crm_email_preview(p_lead uuid, p_kind text)
+returns table(to_email text, subject text, html text) language plpgsql stable security definer set search_path = public as $f$
+declare l crm_leads; t crm_email_templates;
+begin
+  if not exists (select 1 from crm_admins a where a.email = auth.jwt()->>'email') and auth.role() <> 'service_role' and current_user not in ('postgres','supabase_admin') then raise exception 'sem acesso'; end if;
+  select * into l from crm_leads where id = p_lead;
+  select * into t from crm_email_templates where business = l.business and kind = p_kind;
+  if t.business is null then raise exception 'sem modelo % para %', p_kind, l.business; end if;
+  return query select l.email, crm_email_fill(t.subject, l), crm_email_fill(t.html, l);
+end $f$;
+
+-- enfileira um e-mail para o lead (modelo do negócio)
+create or replace function public.crm_email_queue(p_lead uuid, p_kind text, p_by text default null) returns bigint
+language plpgsql security definer set search_path = public as $f$
+declare l crm_leads; t crm_email_templates; i bigint;
+begin
+  if auth.role() = 'authenticated' and not exists (select 1 from crm_admins a where a.email = auth.jwt()->>'email') then raise exception 'sem acesso'; end if;
+  select * into l from crm_leads where id = p_lead;
+  if l.email is null or l.email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'lead sem e-mail válido'; end if;
+  select * into t from crm_email_templates where business = l.business and kind = p_kind and active;
+  if t.business is null then raise exception 'sem modelo ativo % para %', p_kind, l.business; end if;
+  insert into crm_emails (lead_id, business, kind, to_email, from_email, from_name, subject, html, created_by)
+  values (l.id, l.business, p_kind, l.email, t.from_email, t.from_name, crm_email_fill(t.subject, l), crm_email_fill(t.html, l), coalesce(p_by, auth.jwt()->>'email', 'robô'))
+  returning id into i;
+  insert into crm_lead_events (lead_id, kind, description) values (l.id, 'email', 'E-mail na fila: ' || t.name || ' → ' || l.email);
+  return i;
+end $f$;
+
+-- o PHP pega o e-mail (precisa do token do próprio e-mail) e devolve o resultado
+create or replace function public.crm_email_claim(p_id bigint, p_token uuid)
+returns table(to_email text, from_email text, from_name text, subject text, html text) language plpgsql security definer set search_path = public as $f$
+begin
+  return query update crm_emails e set status = 'sending', tries = e.tries + 1
+    where e.id = p_id and e.token = p_token and e.status in ('queued','sending') and e.tries < 3
+    returning e.to_email, e.from_email, e.from_name, e.subject, e.html;
+end $f$;
+
+create or replace function public.crm_email_done(p_id bigint, p_token uuid, p_ok boolean, p_err text default null) returns void
+language plpgsql security definer set search_path = public as $f$
+declare e crm_emails;
+begin
+  update crm_emails set status = case when p_ok then 'sent' when tries >= 3 then 'failed' else 'queued' end,
+    sent_at = case when p_ok then now() end, error = left(p_err, 300)
+  where id = p_id and token = p_token and status = 'sending' returning * into e;
+  if e.id is not null and e.lead_id is not null then
+    insert into crm_lead_events (lead_id, kind, description) values (e.lead_id, 'email', case when p_ok then 'E-mail enviado: ' else 'Falha no e-mail: ' end || e.subject);
+  end if;
+end $f$;
+
+revoke all on function public.crm_email_claim(bigint, uuid) from public;
+revoke all on function public.crm_email_done(bigint, uuid, boolean, text) from public;
+grant execute on function public.crm_email_claim(bigint, uuid) to anon, authenticated;
+grant execute on function public.crm_email_done(bigint, uuid, boolean, text) to anon, authenticated;
+grant execute on function public.crm_email_queue(uuid, text, text) to authenticated;
+grant execute on function public.crm_email_preview(uuid, text) to authenticated;
+grant select, insert, update on public.crm_email_templates to authenticated;
+grant select on public.crm_emails to authenticated;
+
+-- dispara a fila: chama o PHP com id + token
+create or replace function public.crm_email_pump() returns void language plpgsql security definer set search_path = public, extensions as $f$
+declare e record;
+begin
+  for e in select id, token from crm_emails where status = 'queued' and created_at > now() - interval '2 days' order by id limit 10 loop
+    perform net.http_get('https://somarmarketing.com/crm/mail.php?id=' || e.id || '&t=' || e.token);
+  end loop;
+  -- quem ficou preso em "sending" por mais de 3 min volta para a fila
+  update crm_emails set status = 'queued' where status = 'sending' and tries < 3 and created_at < now() - interval '3 minutes'
+    and coalesce(sent_at, created_at) < now() - interval '3 minutes';
+end $f$;
+
+-- confirmação automática: lead novo vindo de formulário com e-mail
+create or replace function public.crm_email_auto() returns trigger language plpgsql security definer set search_path = public as $f$
+begin
+  if new.email is not null and coalesce(new.origem,'') like 'O1%' and new.created_at > now() - interval '1 hour'
+     and exists (select 1 from crm_email_templates where business = new.business and kind = 'confirmacao' and active and auto)
+     and not exists (select 1 from crm_emails where lead_id = new.id and kind = 'confirmacao') then
+    perform crm_email_queue(new.id, 'confirmacao', 'automático');
+  end if;
+  return new;
+exception when others then return new;
+end $f$;
+drop trigger if exists crm_email_auto on public.crm_leads;
+create trigger crm_email_auto after insert or update of email on public.crm_leads for each row execute function public.crm_email_auto();
+
+select cron.unschedule('crm_mail') where exists (select 1 from cron.job where jobname = 'crm_mail');
+select cron.schedule('crm_mail', '30 seconds', 'select public.crm_email_pump()');
+insert into public.crm_email_templates (business, kind, name, from_email, from_name, subject, html, auto) values
+('praia','confirmacao','Confirmação do formulário','contato@praiashoppingbarra.com.br','Praia Shopping Barra','{nome}, recebemos o interesse da {marca} no Praia Shopping','<div style="background:#F4F3FA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#0B1033;font-size:16px;line-height:1.55"><div style="background:#0B1033;padding:24px 28px;border-bottom:4px solid #7B3FF2"><img src="https://praiashoppingbarra.com.br/img/logo-branco.png" width="132" alt="Praia Shopping Barra" style="display:block;width:132px;height:auto;border:0;color:#FFFFFF"></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Oi, {nome}!</p><p style="margin:0 0 14px">Recebemos o interesse da <b>{marca}</b> nas lojas do Praia Shopping Barra. Em breve a gente fala com você pelo WhatsApp para conhecer a marca e combinar uma visita.</p><p style="margin:22px 0"><a href="{agenda}" style="display:inline-block;background:#0B1033;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Escolher um horário para a visita</a></p><p style="margin:0 0 14px">Enquanto isso, dá uma olhada nas vitrines de quem já está aqui: <a href="https://instagram.com/praiashoppingbarra" style="color:#6A31DB;font-weight:bold">@praiashoppingbarra</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E9E6F7;font-size:14px"><b>Av. Olegário Maciel, 484 · Barra da Tijuca</b><br>Seg a sex 10h–19h · Sáb 10h–17h<br>WhatsApp (21) 95913-9064 · <a href="https://instagram.com/praiashoppingbarra" style="color:#6A31DB">@praiashoppingbarra</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',true),
+('praia','proposta','Proposta da loja (depois da visita)','contato@praiashoppingbarra.com.br','Praia Shopping Barra','{nome}, a proposta da loja para a {marca}','<div style="background:#F4F3FA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#0B1033;font-size:16px;line-height:1.55"><div style="background:#0B1033;padding:24px 28px;border-bottom:4px solid #7B3FF2"><img src="https://praiashoppingbarra.com.br/img/logo-branco.png" width="132" alt="Praia Shopping Barra" style="display:block;width:132px;height:auto;border:0;color:#FFFFFF"></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">{nome}, aqui está a proposta</p><p style="margin:0 0 14px">Obrigado pela visita! Como combinamos, segue o resumo para a <b>{marca}</b> abrir no Praia Shopping Barra:</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #E9E6F7">Marca</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #E9E6F7">{marca}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #E9E6F7">Segmento</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #E9E6F7">{segmento}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #E9E6F7">Valor mensal</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #E9E6F7">{valor_total}</td></tr></table><p style="margin:0 0 14px">{observacoes}</p><p style="margin:0 0 14px">A proposta vale por 7 dias. Qualquer dúvida, responde este e-mail ou chama no WhatsApp que a gente ajusta junto.</p><p style="margin:22px 0"><a href="https://wa.me/5521959139064?text=Quero%20seguir%20com%20a%20proposta%20da%20loja" style="display:inline-block;background:#0B1033;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Quero seguir com a loja</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E9E6F7;font-size:14px"><b>Av. Olegário Maciel, 484 · Barra da Tijuca</b><br>Seg a sex 10h–19h · Sáb 10h–17h<br>WhatsApp (21) 95913-9064 · <a href="https://instagram.com/praiashoppingbarra" style="color:#6A31DB">@praiashoppingbarra</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('praia','transacao','Contrato fechado · boas-vindas','contato@praiashoppingbarra.com.br','Praia Shopping Barra','{marca} chegou ao Praia Shopping 🎉','<div style="background:#F4F3FA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#0B1033;font-size:16px;line-height:1.55"><div style="background:#0B1033;padding:24px 28px;border-bottom:4px solid #7B3FF2"><img src="https://praiashoppingbarra.com.br/img/logo-branco.png" width="132" alt="Praia Shopping Barra" style="display:block;width:132px;height:auto;border:0;color:#FFFFFF"></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Bem-vinda, {marca}! 🎉</p><p style="margin:0 0 14px">Contrato confirmado. A partir de agora a gente cuida junto da montagem da loja e da chegada da marca na galeria.</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #E9E6F7">Marca</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #E9E6F7">{marca}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #E9E6F7">Valor mensal</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #E9E6F7">{valor_total}</td></tr></table><p style="margin:0 0 14px">Nos próximos dias a administração te chama para alinhar chaves, montagem e o anúncio da chegada no Instagram.</p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #E9E6F7;font-size:14px"><b>Av. Olegário Maciel, 484 · Barra da Tijuca</b><br>Seg a sex 10h–19h · Sáb 10h–17h<br>WhatsApp (21) 95913-9064 · <a href="https://instagram.com/praiashoppingbarra" style="color:#6A31DB">@praiashoppingbarra</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('angra','confirmacao','Confirmação do formulário','casaamarela@somarmarketing.com','Casa Amarela · Ilha do Cavaco','{nome}, recebemos seu pedido de datas na Casa Amarela','<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#1C1C1A;font-size:16px;line-height:1.55"><div style="background:#0F3B3A;padding:24px 28px;border-bottom:4px solid #E8B83A"><span style="font-family:Georgia,serif;font-size:22px;letter-spacing:.04em;color:#F6F1E7">Casa Amarela <span style="color:#E8B83A">·</span> Ilha do Cavaco</span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Oi, {nome}!</p><p style="margin:0 0 14px">Recebemos seu pedido para <b>{datas}</b>. Estamos conferindo a agenda da casa e já te chamamos pelo WhatsApp.</p><p style="margin:0 0 14px">Imagina: vocês descem do barco direto no deck, o gramado com os coqueiros, a piscina no meio e o mar dos dois lados 🌴</p><p style="margin:22px 0"><a href="{agenda}" style="display:inline-block;background:#0F3B3A;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Ver outras datas</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #EADFC8;font-size:14px"><b>Ilha do Cavaco · Angra dos Reis</b><br>A 10 min de barco da Rua do Cavaco, com traslado incluso<br>WhatsApp (21) 95922-7469 · <a href="https://instagram.com/angra_house_cavaco" style="color:#0F3B3A">@angra_house_cavaco</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',true),
+('angra','proposta','Proposta de estadia','casaamarela@somarmarketing.com','Casa Amarela · Ilha do Cavaco','{nome}, sua proposta para {datas} na Casa Amarela','<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#1C1C1A;font-size:16px;line-height:1.55"><div style="background:#0F3B3A;padding:24px 28px;border-bottom:4px solid #E8B83A"><span style="font-family:Georgia,serif;font-size:22px;letter-spacing:.04em;color:#F6F1E7">Casa Amarela <span style="color:#E8B83A">·</span> Ilha do Cavaco</span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">{nome}, a casa fica só para vocês</p><p style="margin:0 0 14px">Seus momentos mais importantes merecem um lugar à altura. Para <b>{ocasiao}</b>, a Casa Amarela fica inteira para o grupo de vocês, na ponta da Ilha do Cavaco, a 10 minutos de barco do continente.</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Datas</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{datas}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Noites</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{noites}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Pessoas</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{pessoas}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Ocasião</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{ocasiao}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Valor total</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{valor_total}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Sinal para garantir a data (20%)</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{valor_sinal}</td></tr></table><p style="margin:0 0 14px"><b>Incluso:</b> equipe completa (caseiro, barqueiro, cozinheiro e faxineira), traslado de barco até 2 vezes por dia, enxoval completo, ar-condicionado em todos os quartos, piscina, sauna, internet e churrasqueira coberta. São 6 suítes: 12 pessoas confortáveis e até 18 com as camas extras.</p><p style="margin:0 0 14px"><b>Chegada:</b> 1 vaga de carro na casa ou até 4 no cais do Moisés, com traslado de carro por nossa conta. Travessias até 20h.</p><p style="margin:0 0 14px">Para garantir a data, é um sinal de 20%; o restante combinamos até a chegada. Depois do sinal, a gente envia o contrato com o check-in e as regras da casa.</p><p style="margin:22px 0"><a href="https://wa.me/5521959227469?text=Quero%20garantir%20minha%20data" style="display:inline-block;background:#0F3B3A;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Garantir minha data</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #EADFC8;font-size:14px"><b>Ilha do Cavaco · Angra dos Reis</b><br>A 10 min de barco da Rua do Cavaco, com traslado incluso<br>WhatsApp (21) 95922-7469 · <a href="https://instagram.com/angra_house_cavaco" style="color:#0F3B3A">@angra_house_cavaco</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('angra','transacao','Sinal pago · data garantida','casaamarela@somarmarketing.com','Casa Amarela · Ilha do Cavaco','Data garantida ✅ {nome}, {datas} na Casa Amarela','<div style="background:#F6F1E7;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#1C1C1A;font-size:16px;line-height:1.55"><div style="background:#0F3B3A;padding:24px 28px;border-bottom:4px solid #E8B83A"><span style="font-family:Georgia,serif;font-size:22px;letter-spacing:.04em;color:#F6F1E7">Casa Amarela <span style="color:#E8B83A">·</span> Ilha do Cavaco</span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Data garantida ✅</p><p style="margin:0 0 14px">{nome}, recebemos o sinal. A Casa Amarela está reservada para vocês:</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Datas</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{datas}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Pessoas</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{pessoas}</td></tr><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #EADFC8">Ocasião</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #EADFC8">{ocasiao}</td></tr></table><p style="margin:0 0 14px">Uns dias antes a gente te manda o passo a passo da chegada: cais, horário do barco, contato do caseiro e o cardápio para a equipe preparar as compras.</p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #EADFC8;font-size:14px"><b>Ilha do Cavaco · Angra dos Reis</b><br>A 10 min de barco da Rua do Cavaco, com traslado incluso<br>WhatsApp (21) 95922-7469 · <a href="https://instagram.com/angra_house_cavaco" style="color:#0F3B3A">@angra_house_cavaco</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('arataca','confirmacao','Confirmação do formulário','arataca@somarmarketing.com','Arataca 1955','{nome}, recebemos seu contato no Arataca','<div style="background:#FDF1DB;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#2B1A12;font-size:16px;line-height:1.55"><div style="background:#B5492C;padding:24px 28px;border-bottom:4px solid #2F5D3A"><span style="font-family:Georgia,serif;font-size:24px;font-weight:bold;letter-spacing:.05em;color:#FDF1DB">ARATACA <span style="font-size:13px;letter-spacing:.2em">1955</span></span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Oi, {nome}!</p><p style="margin:0 0 14px">Recebemos seu contato. Já já a gente te responde pelo WhatsApp.</p><p style="margin:22px 0"><a href="https://copacabana.arataca1955.com.br" style="display:inline-block;background:#B5492C;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Ver o cardápio</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #F1DDBA;font-size:14px"><b>Rua Domingos Ferreira, 41, Loja B · Copacabana</b><br>Ter a sáb 11h–20h · Dom 11h–17h<br>WhatsApp (21) 95923-3110 · <a href="https://instagram.com/arataca1955" style="color:#B5492C">@arataca1955</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',true),
+('arataca','proposta','Orçamento de encomenda','arataca@somarmarketing.com','Arataca 1955','{nome}, seu orçamento do Arataca','<div style="background:#FDF1DB;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#2B1A12;font-size:16px;line-height:1.55"><div style="background:#B5492C;padding:24px 28px;border-bottom:4px solid #2F5D3A"><span style="font-family:Georgia,serif;font-size:24px;font-weight:bold;letter-spacing:.05em;color:#FDF1DB">ARATACA <span style="font-size:13px;letter-spacing:.2em">1955</span></span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">{nome}, aqui está seu orçamento</p><p style="margin:0 0 14px">Como combinamos pelo WhatsApp:</p><p style="margin:0 0 14px">{observacoes}</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #F1DDBA">Total</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #F1DDBA">{valor_total}</td></tr></table><p style="margin:0 0 14px">Para confirmar, é só responder este e-mail ou chamar a gente no WhatsApp.</p><p style="margin:22px 0"><a href="https://wa.me/5521959233110?text=Quero%20confirmar%20o%20or%C3%A7amento" style="display:inline-block;background:#B5492C;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:999px">Confirmar pelo WhatsApp</a></p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #F1DDBA;font-size:14px"><b>Rua Domingos Ferreira, 41, Loja B · Copacabana</b><br>Ter a sáb 11h–20h · Dom 11h–17h<br>WhatsApp (21) 95923-3110 · <a href="https://instagram.com/arataca1955" style="color:#B5492C">@arataca1955</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('arataca','transacao','Pedido confirmado','arataca@somarmarketing.com','Arataca 1955','Pedido confirmado ✅ {nome}','<div style="background:#FDF1DB;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#2B1A12;font-size:16px;line-height:1.55"><div style="background:#B5492C;padding:24px 28px;border-bottom:4px solid #2F5D3A"><span style="font-family:Georgia,serif;font-size:24px;font-weight:bold;letter-spacing:.05em;color:#FDF1DB">ARATACA <span style="font-size:13px;letter-spacing:.2em">1955</span></span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Pedido confirmado ✅</p><p style="margin:0 0 14px">{nome}, seu pedido está confirmado.</p><p style="margin:0 0 14px">{observacoes}</p><table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:15px"><tr><td style="padding:8px 0;color:#6B6B6B;width:42%;border-bottom:1px solid #F1DDBA">Total</td><td style="padding:8px 0;font-weight:bold;border-bottom:1px solid #F1DDBA">{valor_total}</td></tr></table><p style="margin:0 0 14px">Qualquer ajuste, chama no WhatsApp. Obrigado por escolher o Arataca 🌿</p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #F1DDBA;font-size:14px"><b>Rua Domingos Ferreira, 41, Loja B · Copacabana</b><br>Ter a sáb 11h–20h · Dom 11h–17h<br>WhatsApp (21) 95923-3110 · <a href="https://instagram.com/arataca1955" style="color:#B5492C">@arataca1955</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',false),
+('somar','confirmacao','Confirmação do formulário','somaagenciamkt@somarmarketing.com','SOMAR','{nome}, recebemos seu pedido de raio-x','<div style="background:#EEF4FA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#0A1A33;font-size:16px;line-height:1.55"><div style="background:#0A1A33;padding:24px 28px;border-bottom:4px solid #8ECDF0"><span style="font-family:Arial,sans-serif;font-size:22px;font-weight:bold;letter-spacing:.14em;color:#FFFFFF">SOMAR</span></div><div style="padding:28px"><p style="margin:0 0 14px;font-size:22px;font-weight:bold">Oi, {nome}!</p><p style="margin:0 0 14px">Recebemos seu pedido. Em até 1 dia útil a gente te chama para marcar o raio-x da {marca} em 5 ângulos.</p><p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #DCE6F0;font-size:14px"><b>SOMAR · Agência de Marketing</b><br>Rio de Janeiro · São Paulo · Curitiba<br><a href="https://somarmarketing.com" style="color:#2E4A72">somarmarketing.com</a></p><p style="color:#6B6B6B;font-size:12px;margin:20px 0 0">Você recebeu este e-mail porque falou com a gente pelo site ou pelo WhatsApp. Se não foi você, é só ignorar.</p></div></div></div>',true)
+on conflict (business, kind) do update set name=excluded.name, from_email=excluded.from_email, from_name=excluded.from_name, subject=excluded.subject, html=excluded.html, auto=excluded.auto, updated_at=now();
