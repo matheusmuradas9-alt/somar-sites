@@ -22,7 +22,7 @@ $from = filter_var($e['from_email'] ?? '', FILTER_VALIDATE_EMAIL);
 if (!$to || !$from) { rpc('crm_email_done', ['p_id' => (int)$id, 'p_token' => $t, 'p_ok' => false, 'p_err' => 'endereço inválido']); exit('{"ok":false}'); }
 $enc = fn($s) => '=?UTF-8?B?' . base64_encode($s) . '?=';
 $name = str_replace(["\r", "\n"], '', $e['from_name'] ?? '');
-$hd = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: " . $enc($name) . " <$from>\r\nReply-To: $from\r\n";
-$ok = @mail($to, $enc(str_replace(["\r", "\n"], ' ', $e['subject'] ?? '')), $e['html'] ?? '', $hd, '-f' . $from);
+$hd = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: " . $enc($name) . " <$from>\r\nReply-To: $from\r\n";
+$ok = @mail($to, $enc(str_replace(["\r", "\n"], ' ', $e['subject'] ?? '')), chunk_split(base64_encode($e['html'] ?? '')), $hd, '-f' . $from);
 rpc('crm_email_done', ['p_id' => (int)$id, 'p_token' => $t, 'p_ok' => (bool)$ok, 'p_err' => $ok ? null : 'mail() falhou']);
 echo json_encode(['ok' => (bool)$ok]);
