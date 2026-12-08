@@ -1,0 +1,226 @@
+create or replace function public.crm_bot_handle(b text, w text, p_msg text, p_types text[]) returns void
+language plpgsql security definer set search_path = public, extensions as $f$
+declare l crm_leads; m text := crm_norm(p_msg); st text; f jsonb; nome text; marca text; seg text; s text; site text; lk text; tries int; x text; bairro text; taxa text;
+begin
+  select * into l from crm_leads where business = b and wa_id = w;
+  if l.id is null then
+    insert into crm_leads (business, stage_id, wa_id, phone, origem) values (b, (select id from crm_stages where business = b order by position limit 1), w, '+'||w, crm_origem(b, p_msg)) returning * into l;
+  end if;
+  if not coalesce((select enabled from crm_bot_cfg where business = b), false) or l.bot_paused or coalesce(l.origem,'') like 'O6%' then return; end if;
+  st := coalesce(l.bot_step, '');
+  f := coalesce(l.fields, '{}');
+  nome := nullif(split_part(trim(coalesce(l.name,'')),' ',1),'');
+  marca := nullif(trim(coalesce(l.company,'')),'');
+  if marca = l.name then marca := null; end if;
+  seg := nullif(trim(coalesce(l.segment, f->>'segmento','')),'');
+
+  -- regras gerais: pedido de pessoa ou assunto sensível -> humano
+  if m ~ '(atendente|falar com (alguem|uma pessoa|humano)|humano|reclama|problema|cancel|reembols|estorno|procon|advogad)' then
+    perform crm_out(b, w, 'text', 'Claro! Vou chamar alguém da nossa equipe para falar com você por aqui. Só um instante 😊');
+    perform crm_handoff(l.id, 'Pediu atendimento humano'); return;
+  end if;
+  if 'audio' = any(p_types) and st not in ('humano') and p_msg ~ '^\[audio\]$' then
+    perform crm_out(b, w, 'text', 'Consegue me mandar por escrito? Assim eu já anoto tudo certinho aqui 😊'); return;
+  end if;
+
+  ------------------------------------------------------------------ ARATACA
+  if b = 'arataca' then
+    site := 'https://copacabana.arataca1955.com.br';
+    if m ~ '(cardapio|menu|preco|precos|valores|quanto custa|tabela)' and st in ('', 'pedido', 'entrega', 'endereco') then
+      perform crm_out(b, w, 'document', 'Cardápio do restaurante 🌿', site||'/cardapio-arataca.pdf', 'Cardapio Arataca.pdf');
+      perform crm_out(b, w, 'document', 'Empório: açaí, polpas, tucupi, jambu e peixes por quilo', site||'/emporio-arataca.pdf', 'Emporio Arataca.pdf');
+      if st = '' then
+        perform crm_out(b, w, 'text', 'Oi! Aqui é do *Arataca*, comida do Pará em Copacabana desde 1955 🌿 Aí estão o cardápio e os preços do empório. É só me mandar o pedido por aqui 😊');
+        update crm_leads set bot_step = 'pedido' where id = l.id;
+      end if;
+      return;
+    end if;
+    if st = '' then
+      if m ~ '(restaurante|hotel|clube|buffet|bufe|atacado|revenda|quantidade|cozinha industrial|evento)' then
+        perform crm_out(b, w, 'text', 'Que ótimo! A gente atende cozinhas de restaurantes, hotéis e clubes com açaí, polpas, tucupi, jambu, peixes e farinha.');
+        perform crm_out(b, w, 'document', 'Tabela do empório (preço de varejo, como referência)', site||'/emporio-arataca.pdf', 'Emporio Arataca.pdf');
+        perform crm_out(b, w, 'text', 'Me conta: qual o nome da casa, o bairro e o que vocês usam por semana (itens e quantidades)? Monto uma condição por volume com entrega programada.');
+        update crm_leads set bot_step = 'b2b', tags = array(select distinct unnest(coalesce(tags,'{}') || array['B2B'])), fields = f || '{"tipo_cliente":"B2B"}' where id = l.id;
+        return;
+      end if;
+      perform crm_out(b, w, 'text', 'Oi'||coalesce(', '||nome,'')||'! Tudo bem? Aqui é do *Arataca*, comida do Pará em Copacabana desde 1955 🌿');
+      if m ~ '(emporio|kg|quilo|polpa|acai|tucupi|jambu|pirarucu|filhote|caranguejo|camarao|farinha|tapioca)' then
+        perform crm_out(b, w, 'document', 'Empório: açaí, polpas, tucupi, jambu e peixes por quilo', site||'/emporio-arataca.pdf', 'Emporio Arataca.pdf');
+        perform crm_out(b, w, 'text', 'Aí estão os preços do empório. Me diz o que você quer e as quantidades 😊 (peixe e caranguejo são pesados na hora, então o valor final fica pelo peso)');
+      else
+        perform crm_out(b, w, 'document', 'Cardápio do restaurante 🌿', site||'/cardapio-arataca.pdf', 'Cardapio Arataca.pdf');
+        perform crm_out(b, w, 'text', 'Aí está o nosso cardápio. Também temos o empório, com açaí, tucupi, jambu, polpas e peixes por quilo para levar para casa.');
+        perform crm_out(b, w, 'text', 'O que vai ser hoje? Pode mandar o pedido por aqui 😊');
+      end if;
+      update crm_leads set bot_step = 'pedido', fields = f || '{"tipo_cliente":"casa"}' where id = l.id;
+      return;
+    elsif st = 'b2b' then
+      update crm_leads set fields = f || jsonb_build_object('b2b_resposta', p_msg) where id = l.id;
+      perform crm_out(b, w, 'text', 'Perfeito, anotei! Vou passar para a nossa equipe montar a condição por volume e já te respondo por aqui 🙏');
+      perform crm_handoff(l.id, 'Pedido B2B: montar condição por volume'); return;
+    elsif st = 'pedido' then
+      update crm_leads set fields = f || jsonb_build_object('itens', trim(coalesce(f->>'itens','')||' '||p_msg)), bot_step = 'entrega' where id = l.id;
+      if m ~ '(retir|buscar|pegar ai|balcao)' then
+        update crm_leads set fields = fields || '{"entrega":"retirada"}', bot_step = 'humano' where id = l.id;
+        perform crm_out(b, w, 'text', 'Anotado ✅ Vou conferir com a cozinha e já te mando o total e o horário para retirar aqui na Domingos Ferreira, 41.');
+        perform crm_handoff(l.id, 'Pedido para retirada: confirmar total e horário'); return;
+      end if;
+      perform crm_out(b, w, 'text', 'Anotado ✅ É para retirar aqui na Domingos Ferreira ou para entregar? Se for entrega, me passa o endereço com o bairro.');
+      return;
+    elsif st in ('entrega','endereco') then
+      if m ~ '(retir|buscar|vou ai|balcao)' then
+        update crm_leads set fields = f || '{"entrega":"retirada"}' where id = l.id;
+        perform crm_out(b, w, 'text', 'Combinado! Vou conferir com a cozinha e já te mando o total e o horário para retirar 😊');
+        perform crm_handoff(l.id, 'Pedido para retirada: confirmar total e horário'); return;
+      end if;
+      bairro := case when m ~ 'copacabana|copa\M' then 'Copacabana'
+        when m ~ 'ipanema' then 'Ipanema' when m ~ 'leblon' then 'Leblon' when m ~ 'botafogo' then 'Botafogo' when m ~ 'gavea' then 'Gávea'
+        when m ~ 'jardim botanico' then 'Jardim Botânico' when m ~ 'sao conrado' then 'São Conrado'
+        when m ~ '(barra|recreio|tijuca|flamengo|laranjeiras|catete|gloria|centro|urca|leme|humaita|lagoa|niteroi|jacarepagua|grajau|meier|vila isabel|zona norte|zona oeste)' then initcap(substring(m from '(barra da tijuca|barra|recreio|tijuca|flamengo|laranjeiras|catete|gloria|centro|urca|leme|humaita|lagoa|niteroi|jacarepagua|grajau|meier|vila isabel)'))
+        end;
+      if bairro is null then
+        if st = 'endereco' then
+          perform crm_out(b, w, 'text', 'Obrigado! Vou conferir a entrega para esse endereço e já te respondo 😊');
+          perform crm_handoff(l.id, 'Pedido: bairro de entrega não identificado'); return;
+        end if;
+        update crm_leads set bot_step = 'endereco' where id = l.id;
+        perform crm_out(b, w, 'text', 'Me passa o endereço completo, com o bairro e um ponto de referência 😊'); return;
+      end if;
+      taxa := case when bairro = 'Copacabana' then 'R$ 5' when bairro in ('Ipanema','Leblon','Botafogo','Gávea','Jardim Botânico','São Conrado') then 'R$ 20' else 'Uber' end;
+      update crm_leads set fields = f || jsonb_build_object('entrega','entrega','bairro',bairro,'taxa',taxa,'endereco',p_msg), bot_step = 'pagamento' where id = l.id;
+      if taxa = 'Uber' then
+        perform crm_out(b, w, 'text', 'Para '||bairro||' a gente envia por Uber: a taxa é a do app, e o pagamento é por Pix 😊');
+        perform crm_out(b, w, 'text', 'Vou conferir o pedido com a cozinha e já te mando o total com o Pix (peixe e caranguejo são pesados na hora).');
+        perform crm_handoff(l.id, 'Pedido por Uber para '||bairro||': enviar total e Pix'); return;
+      end if;
+      perform crm_out(b, w, 'text', 'A entrega em '||bairro||' fica '||taxa||'.');
+      perform crm_out(b, w, 'text', 'Como prefere pagar? Pix, ou cartão na entrega (o entregador leva a maquininha)?');
+      return;
+    elsif st = 'pagamento' then
+      x := case when m ~ 'pix' then 'Pix' when m ~ '(cartao|credito|debito|maquin)' then 'Cartão na entrega' when m ~ 'dinheiro' then 'Dinheiro' end;
+      if x is null then perform crm_out(b, w, 'text', 'É Pix ou cartão na entrega? 😊'); return; end if;
+      update crm_leads set fields = f || jsonb_build_object('forma_pagamento', x) where id = l.id;
+      perform crm_out(b, w, 'text', 'Perfeito! Vou conferir o pedido com a cozinha e já te mando o total'||case when x = 'Pix' then ' com o Pix' else '' end||' (peixe e caranguejo são pesados na hora) 🔥');
+      perform crm_handoff(l.id, 'Pedido pronto para fechar ('||x||'): enviar total'); return;
+    end if;
+    return;
+  end if;
+
+  ------------------------------------------------------------------ ANGRA
+  if b = 'angra' then
+    site := 'https://estadiaangra.casaamarelacavaco.com.br';
+    if m ~ '(pet|cachorro|cao|gato)' and st <> '' then perform crm_out(b, w, 'text', 'Pode trazer! A casa aceita pets 🐾'); end if;
+    if m ~ '(quanto|valor|preco|diaria|custa)' and st not in ('', 'humano') then
+      perform crm_out(b, w, 'text', 'No direto, a diária é R$ 5.000 com a casa toda só para vocês, equipe completa (caseiro, barqueiro, cozinheiro e faxineira) e o traslado de barco inclusos.');
+    end if;
+    if st = '' then
+      perform crm_out(b, w, 'text', 'Oi'||coalesce(', '||nome,'')||'! Tudo bem? Aqui é da *Casa Amarela*, na ponta da Ilha do Cavaco, em Angra 🌊');
+      if coalesce(f->>'datas','') <> '' and coalesce(f->>'pessoas','') <> '' then
+        perform crm_out(b, w, 'text', 'Recebi seu pedido para '||(f->>'datas')||', '||(f->>'pessoas')||' pessoas. Estou conferindo a agenda agora.');
+        if coalesce(f->>'ocasiao','') <> '' and crm_norm(f->>'ocasiao') <> 'outro' then st := 'ocasiao'; m := ''; p_msg := f->>'ocasiao';
+        else
+          perform crm_out(b, w, 'text', 'Enquanto isso, me conta: o que vocês vão celebrar? É aniversário, Réveillon, encontro de família, evento da empresa…? Assim eu já preparo a casa do jeito certo.');
+          update crm_leads set bot_step = 'ocasiao' where id = l.id; return;
+        end if;
+      else
+        perform crm_out(b, w, 'text', 'Com quem eu falo? E vocês já têm uma data em mente? Se tiver flexibilidade de um ou dois dias, me fala, que às vezes isso abre opção.');
+        update crm_leads set bot_step = 'datas' where id = l.id; return;
+      end if;
+    end if;
+    if st = 'datas' then
+      update crm_leads set fields = f || jsonb_build_object('datas', p_msg) where id = l.id; f := f || jsonb_build_object('datas', p_msg);
+      perform crm_out(b, w, 'text', 'Anotado! Quantas pessoas, contando crianças? São 6 suítes: 12 pessoas confortáveis, e até 18 com as camas extras.');
+      update crm_leads set bot_step = 'pessoas' where id = l.id; return;
+    elsif st = 'pessoas' then
+      x := substring(m from '(\d+)');
+      update crm_leads set fields = f || jsonb_build_object('pessoas', coalesce(x, p_msg)) where id = l.id;
+      if x is not null and x::int > 18 then
+        perform crm_out(b, w, 'text', 'A casa hospeda até 18 pessoas (e recebe até 30 convidados no dia, para um evento). Vou ver com a equipe a melhor forma de receber vocês 😊');
+        perform crm_handoff(l.id, 'Grupo acima de 18 pessoas: '||x); return;
+      end if;
+      perform crm_out(b, w, 'text', 'Que delícia! Seus momentos mais importantes merecem um lugar à altura 🥂 É aniversário, Réveillon, encontro de família, evento da empresa…?');
+      update crm_leads set bot_step = 'ocasiao' where id = l.id; return;
+    elsif st = 'ocasiao' then
+      update crm_leads set fields = f || jsonb_build_object('ocasiao', p_msg) where id = l.id;
+      perform crm_out(b, w, 'text', 'Imagina: vocês descem do barco direto no deck, o gramado com os coqueiros, a piscina no meio e o mar dos dois lados 🌴');
+      perform crm_out(b, w, 'image', 'Chegada pelo mar', site||'/img/drone-1.jpg');
+      perform crm_out(b, w, 'image', 'A piscina', site||'/img/piscina.jpg');
+      perform crm_out(b, w, 'image', 'Uma das 6 suítes', site||'/img/suite1.jpg');
+      perform crm_out(b, w, 'image', 'O jantar fica com o nosso cozinheiro', site||'/img/jantar.jpg');
+      perform crm_out(b, w, 'text', 'A casa fica só para o grupo de vocês, com equipe completa (caseiro, barqueiro, cozinheiro e faxineira), enxoval, ar em todos os quartos, piscina e sauna. Fica a 10 minutos de barco da Rua do Cavaco, e o barco está incluso.');
+      perform crm_out(b, w, 'text', 'Vou conferir a agenda para as suas datas e já te mando o valor para garantir sua data 😊');
+      perform crm_handoff(l.id, 'Proposta: conferir agenda e enviar valor ('||coalesce(f->>'datas','datas?')||', '||coalesce(f->>'pessoas','?')||' pessoas)'); return;
+    end if;
+    return;
+  end if;
+
+  ------------------------------------------------------------------ PRAIA
+  if b = 'praia' then
+    site := 'https://praiashoppingbarra.com.br';
+    lk := 'https://somarmarketing.com/agenda/?l='||l.id;
+    if m ~ '(quanto|valor|preco|aluguel|custa|condominio|mensalidade)' and st not in ('', 'humano') then
+      perform crm_out(b, w, 'text', 'Os valores dependem do formato (tamanho da loja e o que entra no pacote), por isso eu te apresento tudo na visita, em 20 minutos ☕ Se quiser, já escolhe um horário aqui: '||lk);
+      return;
+    end if;
+    if st = '' then
+      if l.origem = 'O1 Site' or p_msg ilike 'Olá! Quero saber das lojas%' then
+        s := 'Oii'||coalesce(', '||nome,'')||'! Tudo bem?'||chr(10)||'Aqui é o Matheus, do *Praia Shopping Barra* 🌊 '||
+          case when marca is not null and seg is not null then 'Recebi seu cadastro da *'||marca||'*, de '||lower(seg)||'.' when marca is not null then 'Recebi seu cadastro da *'||marca||'*.' else 'Recebi seu cadastro pelo site.' end;
+        perform crm_out(b, w, 'text', s);
+        perform crm_out(b, w, 'image', 'Nossa galeria na Olegário Maciel, entre a praia e o metrô Jardim Oceânico', site||'/img/wa/fachada.jpg');
+        perform crm_out(b, w, 'image', 'Algumas das 15 marcas que já estão aqui', site||'/img/wa/vitrine.jpg');
+        perform crm_out(b, w, 'text', 'Enquanto eu separo os espaços que combinam com você, dá uma olhada nas vitrines de quem já está aqui: https://instagram.com/praiashoppingbarra');
+        perform crm_out(b, w, 'text', 'Me conta: o que mais te atrai na ideia de ter um ponto aqui na Barra agora?');
+        update crm_leads set bot_step = 'motivacao' where id = l.id; return;
+      end if;
+      perform crm_out(b, w, 'text', 'Oii! Tudo bem? Aqui é o Matheus, do *Praia Shopping Barra* 🌊');
+      perform crm_out(b, w, 'text', 'Com quem eu falo? E qual é a sua marca? 🙂');
+      update crm_leads set bot_step = 'nome_marca' where id = l.id; return;
+    elsif st = 'nome_marca' then
+      update crm_leads set fields = f || jsonb_build_object('apresentacao', p_msg) where id = l.id;
+      perform crm_out(b, w, 'text', 'Prazer! 😊 Pra você ver como é por dentro:');
+      perform crm_out(b, w, 'image', 'Nossa galeria na Olegário Maciel, entre a praia e o metrô Jardim Oceânico', site||'/img/wa/fachada.jpg');
+      perform crm_out(b, w, 'image', 'Algumas das 15 marcas que já estão aqui', site||'/img/wa/vitrine.jpg');
+      perform crm_out(b, w, 'text', 'Mais fotos das vitrines: https://instagram.com/praiashoppingbarra · e o site: '||site);
+      perform crm_out(b, w, 'text', 'Me conta rapidinho: hoje a sua marca vende mais pelo online, em feira/evento ou já tem loja?');
+      update crm_leads set bot_step = 'situacao' where id = l.id; return;
+    elsif st = 'situacao' then
+      update crm_leads set fields = f || jsonb_build_object('onde_vende', p_msg), bot_step = 'motivacao' where id = l.id;
+      perform crm_out(b, w, 'text', 'Que legal!! E o que mais te atrai na ideia de ter um ponto aqui na Barra agora?'); return;
+    elsif st = 'motivacao' then
+      update crm_leads set fields = f || jsonb_build_object('motivacao', p_msg), bot_step = 'obstaculo' where id = l.id;
+      perform crm_out(b, w, 'text', 'Faz todo sentido. E hoje, qual é o maior desafio pra você dar esse passo? (custo, equipe pra tocar a loja, movimento, marketing…)'); return;
+    elsif st = 'obstaculo' then
+      update crm_leads set fields = f || jsonb_build_object('obstaculo', p_msg), bot_step = 'entregaveis' where id = l.id;
+      perform crm_out(b, w, 'text', 'Entendi. Pergunto porque aqui a loja não vem sozinha…');
+      perform crm_out(b, w, 'text', 'Além do espaço, dá pra montar junto com você algumas estruturas. Qual delas faria diferença pra você? Pode marcar mais de uma:'||chr(10)||'1️⃣ Loja montada pro seu projeto'||chr(10)||'2️⃣ Apoio no e-commerce (loja online, marketplace, catálogo)'||chr(10)||'3️⃣ Marketing digital (Instagram, anúncios, Google)'||chr(10)||'4️⃣ Suporte de delivery (WhatsApp de pedidos, iFood, entregas)'); return;
+    elsif st = 'entregaveis' then
+      update crm_leads set fields = f || jsonb_build_object('entregaveis', p_msg), bot_step = 'faixa' where id = l.id;
+      perform crm_out(b, w, 'text', 'E só pra eu ter uma noção… 🤔 Somando a loja e o que você marcou, quanto você imagina investir por mês?'||chr(10)||'A) Até R$ 3 mil'||chr(10)||'B) De R$ 3 mil a R$ 5 mil'||chr(10)||'C) De R$ 5 mil a R$ 8 mil'||chr(10)||'D) Acima de R$ 8 mil'); return;
+    elsif st = 'faixa' then
+      x := upper(substring(m from '(?:^|[^a-z])([a-d])(?:[^a-z]|$)'));
+      if x is null then x := case when m ~ '(acima de 8|mais de 8|10 mil|\m[89] mil)' then 'D' when m ~ '([5-7] mil|5\.000|6\.000|7\.000)' then 'C' when m ~ '([34] mil|4\.000|3\.000)' then 'B' when m ~ '([12] mil|1\.000|2\.000|ate 3)' then 'A' end; end if;
+      if x is null then
+        tries := coalesce((f->>'tent_faixa')::int,0) + 1;
+        update crm_leads set fields = f || jsonb_build_object('tent_faixa', tries) where id = l.id;
+        if tries >= 2 then perform crm_out(b, w, 'text', 'Sem problema! Vou te chamar para conversarmos sobre isso com calma 😊'); perform crm_handoff(l.id, 'Não definiu faixa de investimento'); return; end if;
+        perform crm_out(b, w, 'text', 'Pode me responder só com a letra: A, B, C ou D? 😊'); return;
+      end if;
+      update crm_leads set fields = f || jsonb_build_object('faixa_investimento', x), temperature = case when x in ('C','D') then 'Quente' else coalesce(temperature,'Morno') end, bot_step = 'agendar' where id = l.id;
+      if x in ('A','B') then
+        perform crm_out(b, w, 'text', 'Que incrível!! Pelo que você me contou, a sua marca tem tudo a ver com a galeria. E sobre o desafio que você citou, a gente tem formatos de entrada mais leves pensados exatamente pra isso.');
+      else
+        perform crm_out(b, w, 'text', 'Que incrível!! Não tem como não separar um espaço pra você 😄 Vou deixar um dos espaços reservado até a gente conversar.');
+      end if;
+      perform crm_out(b, w, 'text', 'É bem mais fácil te mostrar pessoalmente: em 20 minutos você vê os espaços e eu te explico os formatos ☕ Escolhe o melhor horário aqui: '||lk);
+      return;
+    elsif st = 'visita' then
+      perform crm_handoff(l.id, 'Mensagem depois da visita agendada'); return;
+    elsif st = 'agendar' then
+      perform crm_out(b, w, 'text', 'Combinado! Vou ver o melhor horário com você por aqui 😊');
+      perform crm_handoff(l.id, 'Quer marcar a visita por mensagem'); return;
+    end if;
+    return;
+  end if;
+end $f$;
+
