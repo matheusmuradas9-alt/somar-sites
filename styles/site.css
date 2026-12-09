@@ -4,6 +4,7 @@
    Efeito "raro": fogos em canvas no Réveillon. */
 /* ---------- NAV ---------- */
 .nav{position:fixed;inset:0 0 auto;z-index:50;height:var(--nav-h);color:var(--branco);transition:transform var(--medio) var(--curva),background var(--medio)}
+html:not(.anim-pronta) .nav{position:absolute}
 .nav.cheia{background:var(--vidro-forte);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
 .nav.some:not(:focus-within){transform:translateY(-100%)}
 .nav .cont{height:100%;display:flex;align-items:center;gap:var(--e-6)}
@@ -91,7 +92,7 @@
 .data::before{content:"";position:absolute;z-index:-1;width:1100px;aspect-ratio:1;right:-320px;top:-160px;background:var(--brilho-roxo)}
 .data .cont{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(2rem,5vw,5rem);align-items:start}
 .data__txt{position:sticky;top:110px;display:grid;gap:var(--e-5);justify-items:start}
-.data__txt .btn{margin-top:var(--e-3)}
+.canais{display:grid;gap:var(--e-3);margin-top:var(--e-3)}
 .cartao{padding:clamp(1rem,2.8vw,2.25rem);border-radius:var(--r-2);background:var(--branco);color:var(--tinta);box-shadow:var(--sombra-cartao)}
 .cartao :focus-visible{outline-color:var(--azul)}
 .cal .hd{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);margin-bottom:var(--e-5)}
@@ -116,7 +117,7 @@
 .err{color:var(--erro);font-weight:600;font-size:var(--t-peq)}.err:empty{display:none}
 .nota{font-size:var(--t-mini);color:var(--tinta-2)}
 #done .ok{font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem);font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-bottom:var(--e-4)}
-@media(max-width:860px){.data .cont{grid-template-columns:minmax(0,1fr)}.data__txt{display:contents}.data__txt>*{order:-1}.data__txt .btn{order:1;justify-self:start;margin:0}}
+@media(max-width:860px){.data .cont{grid-template-columns:minmax(0,1fr)}.data__txt{display:contents}.data__txt>*{order:-1}.data__txt .canais{order:1;margin:0}}
 @media(max-width:640px){.cal .ms{grid-template-columns:minmax(0,1fr)}.cal .m+.m{display:none}.cal .g button{height:44px}}
 /* ---------- 8 RODAPÉ, BARRA DO CELULAR, COOKIES ---------- */
 .rodape{position:relative;z-index:1;padding:var(--e-7) 0;background:var(--preto);color:var(--inv-2);font-size:var(--t-peq)}
