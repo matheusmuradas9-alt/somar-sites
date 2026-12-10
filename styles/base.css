@@ -1,0 +1,45 @@
+/* ARATACA v2 · base.css — reset, tipografia, botões, utilitários */
+@font-face{font-family:"Plus Jakarta Sans";src:url("../fonts/jakarta-latin.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../fonts/jakarta-ext.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/mono-latin.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Alfa Slab One";src:url("../fonts/alfa-slab-one.woff2") format("woff2");font-weight:400;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav-h)}
+body{margin:0;background:var(--marinho);color:var(--tinta);font:400 var(--t-corpo)/1.6 var(--fonte);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure,fieldset{margin:0;padding:0}ul,ol{list-style:none}
+img,svg,canvas,iframe{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+h1,h2{font-weight:800;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:var(--t-display);line-height:1}h2{font-size:var(--t-h2);line-height:1.04}
+h3{font-size:var(--t-h3);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}.escuro :focus-visible{outline-color:var(--azul-claro)}
+.cont{max-width:calc(var(--largura) + var(--margem)*2);margin-inline:auto;padding-inline:var(--margem)}
+.section{position:relative;padding:var(--secao-y) 0;background:var(--nevoa)}
+.escuro{background:var(--marinho);color:var(--branco)}
+.olho{display:inline-flex;align-items:center;gap:var(--e-3);font:500 var(--t-micro)/1.6 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--roxo-texto)}
+.olho::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.escuro .olho{color:var(--roxo-claro)}
+.lead{font-size:var(--t-grande);line-height:1.55;color:var(--tinta-2);max-width:46ch}.escuro .lead{color:var(--inv-2)}
+.ia{background:var(--grad-texto);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.logo{font-family:var(--logo);font-weight:400;letter-spacing:.01em;text-transform:uppercase}
+.link{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px;transition:background-size var(--medio) var(--curva)}
+.link:hover,.link:focus-visible{background-size:0 1px;background-position:100% 100%}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--e-4);min-height:56px;padding:6px 6px 6px 24px;border:1px solid var(--roxo);border-radius:var(--r-p);background:var(--roxo);color:var(--branco);font-weight:600;font-size:var(--t-peq);line-height:1.2;text-align:left;transition:background var(--medio) var(--curva),color var(--medio) var(--curva),border-color var(--medio) var(--curva),transform var(--medio) var(--curva)}
+.btn i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--branco);color:var(--roxo)}
+.btn svg{width:17px;height:17px;transform:rotate(-45deg);transition:transform var(--medio) var(--curva)}
+.btn:hover,.btn:focus-visible{background:var(--roxo-esc);border-color:var(--roxo-esc)}.btn:hover svg,.btn:focus-visible svg{transform:none}
+.btn--vidro{background:transparent;border-color:rgba(255,255,255,.4)}.btn--vidro:hover,.btn--vidro:focus-visible{background:var(--branco);border-color:var(--branco);color:var(--marinho)}
+.btn--vidro i{background:rgba(255,255,255,.16);color:var(--branco)}.btn--vidro:hover i,.btn--vidro:focus-visible i{background:var(--marinho)}
+.btn--linha{background:transparent;color:var(--tinta);border-color:var(--borda-campo)}.btn--linha i{background:var(--nevoa-2);color:var(--tinta)}
+.btn--linha:hover,.btn--linha:focus-visible{background:var(--marinho);border-color:var(--marinho);color:var(--branco)}.btn--linha:hover i,.btn--linha:focus-visible i{background:var(--branco);color:var(--marinho)}
+.so-celular{display:none}@media(max-width:640px){.so-celular{display:inline}.so-pc{display:none}}
+/* entradas: só existem depois que o JS põe .anim-pronta no <html> */
+.anim-pronta [data-v]{opacity:0;transform:translateY(26px);transition:opacity var(--lento) var(--curva),transform var(--lento) var(--curva);transition-delay:calc(var(--i,0)*90ms)}
+.anim-pronta [data-v].visto{opacity:1;transform:none}
+/* máscara que revela a foto (de baixo para cima) */
+.anim-pronta [data-m]{clip-path:inset(100% 0 0 0 round var(--r-2));transition:clip-path 1.2s var(--curva);transition-delay:calc(var(--i,0)*110ms)}
+.anim-pronta [data-m].visto{clip-path:inset(0 0 0 0 round var(--r-2))}
+@media print{.anim-pronta [data-v],.anim-pronta [data-m]{opacity:1;transform:none;clip-path:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

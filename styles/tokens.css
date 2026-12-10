@@ -1,0 +1,32 @@
+/* ARATACA v2 · tokens.css — toda cor, fonte, espaço, raio e tempo (identidade SOMAR V3)
+   Ordem obrigatória: tokens.css → base.css → site.css */
+:root{
+  color-scheme:only light; /* impede o celular de escurecer o site sozinho */
+  --roxo:#7B3FF2;--roxo-esc:#6328D6;--roxo-texto:#6A31DB;--roxo-claro:#B79CFF;--roxo-brilho:#8E5CFF;
+  --azul:#2F6BFF;--azul-claro:#7FB6FF;
+  --marinho:#0B1033;--marinho-2:#141A45;--preto:#08080D;--branco:#FFF;--nevoa:#F4F3FA;--nevoa-2:#E9E6F7;
+  --tinta:#0B1033;--tinta-2:#4B4F66;--inv-2:#B9BEDA;--erro:#B3261E;
+  --linha:rgba(11,16,51,.14);--linha-esc:rgba(255,255,255,.16);--borda-campo:#8A8DA6;
+  --vidro:rgba(11,16,51,.62);--vidro-forte:rgba(11,16,51,.78);--sombra-modal:rgba(8,8,13,.92);
+  --vapor:255,255,255; /* fumaça do tacacá (canvas) */
+  --grad-texto:linear-gradient(100deg,#B79CFF 0%,#7FB6FF 100%);
+  --grad-foto:linear-gradient(0deg,rgba(11,16,51,.88) 0%,rgba(11,16,51,.45) 38%,rgba(11,16,51,0) 70%);
+  --grad-noite:linear-gradient(180deg,rgba(11,16,51,.9) 0%,rgba(38,20,104,.62) 50%,rgba(11,16,51,.96) 100%);
+  --brilho-roxo:radial-gradient(closest-side,rgba(123,63,242,.5),rgba(123,63,242,0));
+  --brilho-azul:radial-gradient(closest-side,rgba(47,107,255,.4),rgba(47,107,255,0));
+  --mascara-lados:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);
+  --sombra-cartao:0 24px 70px rgba(11,16,51,.28);
+  --sombra-leve:0 10px 30px rgba(11,16,51,.12);
+  --sombra-faixa:0 -6px 24px rgba(11,16,51,.14);
+  --fonte:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --logo:"Alfa Slab One",Georgia,serif; /* só a palavra ARATACA: é o logotipo do cliente */
+  --t-display:clamp(2.4rem,1.1rem + 4.6vw,5.4rem);--t-frase:clamp(2.6rem,1rem + 6.6vw,7rem);
+  --t-h2:clamp(2.1rem,1.1rem + 3.5vw,4.1rem);--t-h3:1.25rem;
+  --t-grande:clamp(1.0625rem,1rem + .45vw,1.35rem);--t-corpo:1.0625rem;--t-peq:.9375rem;--t-mini:.8125rem;--t-micro:.75rem;
+  --t-numero:clamp(4rem,2rem + 9vw,10rem);
+  --e-1:.25rem;--e-2:.5rem;--e-3:.75rem;--e-4:1rem;--e-5:1.5rem;--e-6:2rem;--e-7:3rem;--e-8:4.5rem;
+  --secao-y:clamp(5rem,3rem + 6vw,9.5rem);--largura:1240px;--margem:clamp(1.25rem,.5rem + 3vw,3rem);--nav-h:72px;
+  --r-1:14px;--r-2:28px;--r-p:999px;
+  --rapido:.2s;--medio:.45s;--lento:.9s;--curva:cubic-bezier(.2,.7,.1,1);
+}
