@@ -5,8 +5,8 @@
 /* ===================== 1) FUNÇÕES ===================== */
 {
 const WA='5521959233110';
-const CRM_URL='https://c--7d5aec07-35a5-4065-aa43-33e08d8b6db8-prod.lovable.cloud/rest/v1/rpc/ingest_site_lead';
-const CRM_KEY='sb_publishable_fGD-v4KLCpyutEs75FAx8A_R2vFWCyz';
+const CRM_URL='https://wyqbtqqtpkbtmjkcrlxf.supabase.co/rest/v1/rpc/lead_ingest'; /* SOMAR CRM (Lovable desligado em 10/12/2026) */
+const CRM_KEY='sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE';
 const PROJECT_KEY='fc2cd8dd46004940a3a83b1185dff26c9231df4a505e455b9e5d1ad5bdb001a2';
 const qs=new URLSearchParams(location.search);
 const ck=n=>(document.cookie.match('(?:^|; )'+n+'=([^;]*)')||[])[1]||'';
