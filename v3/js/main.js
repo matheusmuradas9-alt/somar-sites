@@ -86,12 +86,12 @@
     try {
       dados = dados || {};
       if (evento === "lead") {
-        if (window.fbq) window.fbq("track", "Lead", { content_name: dados.origem });
+        if (window.fbq) window.fbq("track", "Lead", { content_name: dados.origem }, dados.eventID ? { eventID: dados.eventID + "_lead" } : undefined);
         if (CFG.googleAdsConversao) window.gtag("event", "conversion", { send_to: CFG.googleAdsConversao });
         if (CFG.ga4Id) window.gtag("event", "generate_lead", dados);
         window.dataLayer.push(Object.assign({ event: "form_submit" }, dados));
       } else if (window.fbq && evento === "whatsapp") {
-        window.fbq("track", "Contact", dados);
+        window.fbq("track", "Contact", { content_name: dados.origem }, dados.eventID ? { eventID: dados.eventID } : undefined);
       }
       window.dataLayer.push(Object.assign({ event: "praia_" + evento }, dados));
     } catch (e) { /* rastreio nunca quebra a página */ }
@@ -315,17 +315,48 @@
       };
 
       var botao = f.querySelector('button[type="submit"]');
-      var concluir = function () {
-        rastrear("lead", { origem: origem });
+      var concluir = function (eid) {
+        rastrear("lead", { origem: origem, eventID: eid });
         f.hidden = true;
         var ok = $('[data-feito="' + origem + '"]');
         if (ok) { ok.hidden = false; ok.focus({ preventScroll: true }); ok.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "center" }); }
       };
-      if (!CFG.webhookUrl) { concluir(); return; }
+      /* CRM SOMAR: grava o lead (mesma função da v2). Nunca bloqueia o envio por e-mail. */
+      var qs = new URLSearchParams(location.search);
+      var ck = function (n) { var r = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return r ? r[1] : ""; };
+      var eid = "pv3" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      var bairro = val(f, "bairro"), busca = marcados(f, "busca"), optin = !!f.querySelector('[name="optin"]:checked');
+      var morador = /Jardim Oce|Barra da Tijuca|Recreio|Itanhang/.test(bairro);
+      var temp = origem === "praia_interesse" ? ((morador && busca.length) ? "Quente" : (busca.length ? "Morno" : "Frio")) : "";
+      var extra = { form: origem, pagina: "v3", event_id: eid, fbp: ck("_fbp"), fbc: ck("_fbc") || (qs.get("fbclid") ? "fb.1." + Date.now() + "." + qs.get("fbclid") : ""), user_agent: navigator.userAgent.slice(0, 300) };
+      if (origem === "praia_interesse") {
+        extra.bairro = bairro; extra.morador_barra = morador ? "1" : "0"; extra.delivery = marcados(f, "delivery").join(", ");
+        extra.busca = busca.join(", "); extra.falta = marcados(f, "falta").join(", "); extra.optin = optin ? "1" : "0"; extra.temperatura_site = temp;
+      } else {
+        extra.segmento = val(f, "segmento"); extra.vende_por = marcados(f, "vende_por").join(", ");
+      }
+      var msgCrm = Object.keys(campos).filter(function (k) { return k !== "Página"; }).map(function (k) { return k + ": " + campos[k]; }).join(" | ");
+      var payload = { project_key: CFG.crmProjeto, event: "form_submit", name: val(f, "nome"), phone: val(f, "telefone").replace(/\D/g, ""),
+        email: val(f, "email"), company: val(f, "nome"), message: msgCrm, page_url: location.href.split("#")[0], extra: extra };
+      ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"].forEach(function (k) { if (qs.get(k)) payload[k] = qs.get(k).slice(0, 250); });
+      var crm = (CFG.crmUrl && CFG.crmKey && CFG.crmProjeto)
+        ? Promise.race([fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey }, body: JSON.stringify({ p_payload: payload }) }).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })])
+        : Promise.resolve();
+      try { if (window.fbq) { var nm = val(f, "nome").toLowerCase().split(" "); window.fbq("init", CFG.metaPixelId, { em: val(f, "email").toLowerCase(), ph: payload.phone.length <= 11 ? "55" + payload.phone : payload.phone, fn: nm[0] || "", ln: nm.slice(-1)[0] || "", ct: "riodejaneiro", st: "rj", country: "br" }); } } catch (e) {}
+      var irWhats = function () {
+        var num = String(origem === "praia_lojista" ? CFG.whatsLojista : (CFG.whatsConsumidor || CFG.whatsLojista)).replace(/\D/g, "");
+        var txt = origem === "praia_lojista" ? (CFG.mensagemLojista || "") : (CFG.mensagemConsumidor || "");
+        if (!num) return;
+        rastrear("whatsapp", { origem: origem, eventID: eid + "_wpp" });
+        setTimeout(function () { location.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt); }, 1200);
+      };
+      var concluirTudo = function () { concluir(eid); irWhats(); };
+
+      if (!CFG.webhookUrl) { crm.then(concluirTudo); return; }
       if (botao) { botao.disabled = true; botao.style.opacity = ".6"; }
-      fetch(CFG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados), keepalive: true })
+      crm.then(function () { return fetch(CFG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados), keepalive: true }); })
         .then(function (r) { if (r.status === 429) throw new Error("limite"); return r; })
-        .then(concluir)
+        .then(concluirTudo)
         .catch(function (e) {
           if (botao) { botao.disabled = false; botao.style.opacity = ""; }
           $("[data-erro]", f).textContent = e && e.message === "limite"

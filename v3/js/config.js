@@ -93,6 +93,13 @@ window.PRAIA_CONFIG = {
      "titulo" diz de qual formulário veio: praia_interesse | praia_lojista.
      Sem opt-in, o lead entra no CRM mas não recebe mensagens.        */
   webhookUrl: "/lead.php",
+  /* CRM SOMAR (Supabase): a mesma entrada da v2 (lead_ingest). Chave pública de escrita só nesta função. */
+  crmUrl: "https://wyqbtqqtpkbtmjkcrlxf.supabase.co/rest/v1/rpc/lead_ingest",
+  crmKey: "sb_publishable_5mw7T1Zv8hwoQUXw4EAfIw_syrKClXE",
+  crmProjeto: "032a002cfa2348fda9d38cb34fc2d6a9a8f6f0f4b44345648bfa1c129b88ac83",
+  /* WhatsApp de quem quer conhecer as lojas (mesmo número; o robô separa pelo formulário). */
+  whatsConsumidor: "5521959139064",
+  mensagemConsumidor: "Oi! Vim pela página do Praia Shopping e quero conhecer as lojas.",
   metaPixelId: "1181747717632909",
   gtmId: "GTM-K7Z2FXRH",
   ga4Id: "",
