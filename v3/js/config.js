@@ -100,7 +100,7 @@ window.PRAIA_CONFIG = {
   /* WhatsApp de quem quer conhecer as lojas (mesmo número; o robô separa pelo formulário). */
   whatsConsumidor: "5521959139064",
   mensagemConsumidor: "Oi! Vim pela página do Praia Shopping e quero conhecer as lojas.",
-  metaPixelId: "1181747717632909",
+  metaPixelId: "2316429355804473",
   gtmId: "GTM-K7Z2FXRH",
   ga4Id: "",
   googleAdsId: "AW-18618322209",

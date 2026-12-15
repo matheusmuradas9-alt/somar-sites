@@ -23,7 +23,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- Meta Pixel -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-if(window.__ckDenied)fbq('consent','revoke');fbq('init','1181747717632909');fbq('track','PageView');
+if(window.__ckDenied)fbq('consent','revoke');fbq('init','2316429355804473');fbq('track','PageView');
 function track(ev,d,id){try{window.dataLayer.push(Object.assign({event:'meta_'+ev},d||{}))}catch(e){}try{if(window.fbq)fbq('track',ev,d||{},id?{eventID:id}:undefined)}catch(e){}}
 function trackC(ev,d,id){try{window.dataLayer.push(Object.assign({event:'meta_'+ev},d||{}))}catch(e){}try{if(window.fbq)fbq('trackCustom',ev,d||{},id?{eventID:id}:undefined)}catch(e){}}
 </script>
@@ -594,7 +594,7 @@ const mql=['indefinido','bloqueado'].includes(data.segStatus)?'RMKT':(!temLoja&&
 const qualif=['MQL1','MQL2','MQL3'].includes(mql),quente=p1||p2;
 const eid='pl'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ck=n=>(document.cookie.match('(?:^|; )'+n+'=([^;]*)')||[])[1]||'';
-try{if(window.fbq){const nm=data.nome.toLowerCase().split(' ');fbq('init','1181747717632909',{em:data.email.toLowerCase(),ph:(data.tel.length<=11?'55':'')+data.tel,fn:nm[0]||'',ln:nm.slice(-1)[0]||'',ct:'riodejaneiro',st:'rj',country:'br'})}}catch(e){}
+try{if(window.fbq){const nm=data.nome.toLowerCase().split(' ');fbq('init','2316429355804473',{em:data.email.toLowerCase(),ph:(data.tel.length<=11?'55':'')+data.tel,fn:nm[0]||'',ln:nm.slice(-1)[0]||'',ct:'riodejaneiro',st:'rj',country:'br'})}}catch(e){}
 const cd={content_name:'praia_lojista',content_category:data.segStatus,mql,temperatura:temp,segmento:data.seg};
 track('Lead',cd,eid+'_lead');
 if(qualif)track('CompleteRegistration',cd,eid+'_qual');
