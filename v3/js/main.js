@@ -64,7 +64,7 @@
     document.head.appendChild(g);
     window.gtag("js", new Date());
     if (CFG.googleAdsId) window.gtag("config", CFG.googleAdsId);
-    if (CFG.ga4Id) window.gtag("config", CFG.ga4Id);
+    if (CFG.ga4Id) window.gtag("config", CFG.ga4Id, { send_page_view: false }); /* page_view já vem pela tag GA4 do GTM */
   }
 
   function decidirConsent(sim) {
@@ -247,7 +247,12 @@
     BAIRROS: ["Jardim Oceânico", "Barra da Tijuca (outras partes)", "Recreio dos Bandeirantes", "Itanhangá / Joá", "São Conrado", "Jacarepaguá", "Zona Sul", "Outro bairro do Rio", "Estou de passagem / turista"],
     DELIV: ["Sim, quero", "Não, prefiro ir na loja", "Tanto faz"],
     BUSCA: ["Moda feminina", "Moda praia e fitness", "Moda infantil", "Bijuterias e semijoias", "Ótica", "Celular e informática", "Salão de beleza", "Barbearia", "Costura e ajustes", "Relógios e baterias", "Almoço", "Purificador de água"],
-    FALTA: ["Café ou padaria", "Moda masculina", "Calçados", "Farmácia", "Pet shop", "Papelaria e presentes", "Cosméticos e perfumaria", "Estética e sobrancelha", "Lanche rápido", "Outro"],
+    FALTA: ["Costureira e ajustes de roupa", "Conserto de relógio e bateria", "Ótica", "Assistência de celular", "Filtro e purificador de água", "Barbearia", "Salão de beleza", "Moda praia e fitness", "Café ou padaria", "Moda masculina", "Calçados", "Farmácia", "Pet shop", "Papelaria e presentes", "Cosméticos e perfumaria", "Estética e sobrancelha", "Lanche rápido", "Outro"],
+    FISICA: ["Sim, gosto de ver e provar", "Às vezes", "Quase só online"],
+    GEN: ["Mulher", "Homem", "Prefiro não dizer"],
+    IDADE: ["18 a 24", "25 a 34", "35 a 44", "45 a 54", "55 a 64", "65 ou mais"],
+    VEIO: ["Já comprei aqui", "Já passei, mas não comprei", "Ainda não vim"],
+    LOJAS_POP: (CFG.lojas || []).map(function (l) { return l.nome; }).concat(["Não sei o nome, mas quero conhecer", "Nenhuma por enquanto"]),
     SEG: ["Moda feminina", "Moda masculina", "Moda praia ou fitness", "Infantil", "Acessórios e semijoias", "Beleza e estética", "Serviço (conserto, costura etc.)", "Alimentação", "Tecnologia", "Outro"],
     HOJE: ["Já tenho loja física", "Só online / Instagram", "Estou começando"]
   };
@@ -271,6 +276,7 @@
       var a = marcar(f, "nome", val(f, "nome").length > 1), b = marcar(f, "telefone", telOk(val(f, "telefone"))),
           c = marcar(f, "email", /.+@.+\..+/.test(val(f, "email"))), d = marcar(f, "bairro", !!val(f, "bairro"));
       if (!(a && b && c && d)) return "Preencha nome, WhatsApp, e-mail e bairro.";
+      if (!marcados(f, "fisica").length) return "Diga se você costuma comprar em loja física.";
       if (!marcados(f, "delivery").length) return "Diga se quer delivery.";
       if (!marcados(f, "busca").length) return "Marque pelo menos uma coisa que você busca.";
       return "";
@@ -286,7 +292,7 @@
   var fc = $("#fc");
   if (fc) {
     var progresso = function () {
-      var itens = [val(fc, "nome").length > 1, telOk(val(fc, "telefone")), /.+@.+\..+/.test(val(fc, "email")), !!val(fc, "bairro"), marcados(fc, "delivery").length > 0, marcados(fc, "busca").length > 0];
+      var itens = [val(fc, "nome").length > 1, telOk(val(fc, "telefone")), /.+@.+\..+/.test(val(fc, "email")), !!val(fc, "bairro"), marcados(fc, "fisica").length > 0, marcados(fc, "delivery").length > 0, marcados(fc, "busca").length > 0];
       var p = Math.round(itens.filter(Boolean).length / itens.length * 100);
       $("[data-progresso]", fc).style.width = p + "%";
       $("[data-progresso-num]", fc).textContent = p + "%";
@@ -303,10 +309,10 @@
       if (msg) { var inv = f.querySelector('[aria-invalid="true"]'); if (inv) inv.focus(); return; }
 
       // formato do /lead.php (o mesmo da v2)
-      var ROTULOS = { bairro: "Bairro", segmento: "Segmento", delivery: "Quer delivery", busca: "O que busca", falta: "Sente falta de", vende_por: "Vende hoje por" };
+      var ROTULOS = { bairro: "Bairro", segmento: "Segmento", genero: "Gênero", idade: "Idade", fisica: "Compra em loja física", delivery: "Quer delivery", busca: "O que busca", falta: "Sente falta de", vende_por: "Vende hoje por" };
       var campos = { "Formulário": origem === "praia_lojista" ? "Quero abrir loja (página v3)" : "Interesse do consumidor (página v3)" };
-      ["bairro", "segmento"].forEach(function (n) { var v = val(f, n); if (v) campos[ROTULOS[n]] = v; });
-      ["delivery", "busca", "falta", "vende_por"].forEach(function (n) { var m = marcados(f, n); if (m.length) campos[ROTULOS[n]] = m.join(", "); });
+      ["bairro", "segmento", "genero", "idade"].forEach(function (n) { var v = val(f, n); if (v) campos[ROTULOS[n]] = v; });
+      ["fisica", "delivery", "busca", "falta", "vende_por"].forEach(function (n) { var m = marcados(f, n); if (m.length) campos[ROTULOS[n]] = m.join(", "); });
       if (origem === "praia_interesse") campos["Aceita mensagens"] = f.querySelector('[name="optin"]:checked') ? "Sim" : "Não (não enviar mensagens)";
       campos["Página"] = location.href.split("#")[0];
       var dados = {
@@ -327,11 +333,34 @@
       var eid = "pv3" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       var bairro = val(f, "bairro"), busca = marcados(f, "busca"), optin = !!f.querySelector('[name="optin"]:checked');
       var morador = /Jardim Oce|Barra da Tijuca|Recreio|Itanhang/.test(bairro);
-      var temp = origem === "praia_interesse" ? ((morador && busca.length) ? "Quente" : (busca.length ? "Morno" : "Frio")) : "";
+      /* Regra de lead qualificado (consumidor). Pontos -> classe C1..C4; C1 e C2 são MQL. */
+      var NOSSOS = ["Costureira e ajustes de roupa", "Conserto de relógio e bateria", "Ótica", "Assistência de celular", "Filtro e purificador de água", "Barbearia", "Salão de beleza", "Moda praia e fitness"];
+      var pontuar = function (pop) {
+        var p = 0, falta = marcados(f, "falta"), fis = marcados(f, "fisica")[0] || "", idade = val(f, "idade");
+        if (/Jardim Oce|Barra da Tijuca/.test(bairro)) p += 3; else if (/Recreio|Itanhang|São Conrado/.test(bairro)) p += 2; else if (/Jacarepagu/.test(bairro)) p += 1;
+        if (val(f, "genero") === "Mulher") p += 1;
+        if (/^(25|35|45)/.test(idade)) p += 1;
+        if (/^Sim/.test(fis)) p += 2; else if (/^Às vezes/.test(fis)) p += 1;
+        if (busca.length >= 3) p += 2; else if (busca.length === 2) p += 1;
+        p += Math.min(2, falta.filter(function (x) { return NOSSOS.indexOf(x) >= 0; }).length);
+        if (/prefiro ir na loja/.test(marcados(f, "delivery").join())) p += 1;
+        if (optin) p += 1;
+        if (pop) {
+          if (pop.ja_veio === "Já comprei aqui") p += 2; else if (/^Já passei/.test(pop.ja_veio || "")) p += 1;
+          if (pop.loja_preferida && !/^(Não sei|Nenhuma)/.test(pop.loja_preferida)) p += 2; else if (/^Não sei/.test(pop.loja_preferida || "")) p += 1;
+        }
+        var cl = p >= 10 ? "C1" : p >= 7 ? "C2" : p >= 4 ? "C3" : "C4";
+        return { score: p, classe: cl, mql: cl === "C1" || cl === "C2", temp: (cl === "C1" || cl === "C2" ? "Quente" : cl === "C3" ? "Morno" : "Frio") + " (" + cl + ")" };
+      };
+      var pts = origem === "praia_interesse" ? pontuar(null) : null;
+      var temp = pts ? pts.temp : "";
       var extra = { form: origem, pagina: "v3", event_id: eid, fbp: ck("_fbp"), fbc: ck("_fbc") || (qs.get("fbclid") ? "fb.1." + Date.now() + "." + qs.get("fbclid") : ""), user_agent: navigator.userAgent.slice(0, 300) };
       if (origem === "praia_interesse") {
         extra.bairro = bairro; extra.morador_barra = morador ? "1" : "0"; extra.delivery = marcados(f, "delivery").join(", ");
         extra.busca = busca.join(", "); extra.falta = marcados(f, "falta").join(", "); extra.optin = optin ? "1" : "0"; extra.temperatura_site = temp;
+        extra.genero = val(f, "genero"); extra.faixa_idade = val(f, "idade"); extra.compra_fisica = marcados(f, "fisica").join(", ");
+        extra.falta_nossa = marcados(f, "falta").filter(function (x) { return NOSSOS.indexOf(x) >= 0; }).join(", ");
+        extra.score = String(pts.score); extra.mql_consumidor = pts.classe; extra.mql = pts.mql ? "1" : "0";
       } else {
         extra.segmento = val(f, "segmento"); extra.vende_por = marcados(f, "vende_por").join(", ");
       }
@@ -350,7 +379,38 @@
         rastrear("whatsapp", { origem: origem, eventID: eid + "_wpp" });
         setTimeout(function () { location.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt); }, 1200);
       };
-      var concluirTudo = function () { concluir(eid); irWhats(); };
+      var avisarMql = function (r, sufixo) {
+        if (!r || !r.mql) return;
+        try {
+          if (window.fbq) window.fbq("track", "CompleteRegistration", { content_name: "consumidor_mql", status: r.classe }, { eventID: eid + "_mql" + (sufixo || "") });
+          if (window.fbq) window.fbq("trackCustom", "LeadQualificado", { classe: r.classe, pontos: r.score });
+          if (CFG.ga4Id) window.gtag("event", "qualify_lead", { lead_class: r.classe, value: r.score });
+          window.dataLayer.push({ event: "praia_mql", classe: r.classe, pontos: r.score });
+        } catch (e) {}
+      };
+      var pop = $("#pop5");
+      var concluirTudo = function () {
+        concluir(eid);
+        if (origem !== "praia_interesse") { irWhats(); return; }
+        avisarMql(pts);
+        if (!pop || typeof pop.showModal !== "function") { irWhats(); return; }
+        var pf = $("#pop5f");
+        pf.onsubmit = function (ev2) {
+          var sim = ev2.submitter && ev2.submitter.value === "sim";
+          var resp = { ja_veio: marcados(pf, "ja_veio")[0] || "", loja_preferida: val(pf, "loja_preferida") };
+          if (sim && (resp.ja_veio || resp.loja_preferida)) {
+            var r2 = pontuar(resp), ex2 = { form: origem, pagina: "v3", ja_veio: resp.ja_veio, loja_preferida: resp.loja_preferida, desconto_5: "1",
+              score: String(r2.score), mql_consumidor: r2.classe, mql: r2.mql ? "1" : "0", temperatura_site: r2.temp };
+            if (CFG.crmUrl) fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey },
+              body: JSON.stringify({ p_payload: { project_key: CFG.crmProjeto, event: "pop_5", name: payload.name, phone: payload.phone, email: payload.email, page_url: payload.page_url, extra: ex2 } }) }).catch(function () {});
+            rastrear("popup_5", { origem: origem, ja_veio: resp.ja_veio, loja: resp.loja_preferida });
+            if (r2.mql && !pts.mql) avisarMql(r2, "p");
+          } else rastrear("popup_5_pulou", { origem: origem });
+          setTimeout(irWhats, 300);
+        };
+        pop.addEventListener("cancel", function () { rastrear("popup_5_pulou", { origem: origem }); irWhats(); }, { once: true });
+        setTimeout(function () { pop.showModal(); }, 500);
+      };
 
       if (!CFG.webhookUrl) { crm.then(concluirTudo); return; }
       if (botao) { botao.disabled = true; botao.style.opacity = ".6"; }

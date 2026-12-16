@@ -102,7 +102,7 @@ window.PRAIA_CONFIG = {
   mensagemConsumidor: "Oi! Vim pela página do Praia Shopping e quero conhecer as lojas.",
   metaPixelId: "2316429355804473",
   gtmId: "GTM-K7Z2FXRH",
-  ga4Id: "",
+  ga4Id: "G-GFTT4MF214",  // GA4 do Praia; a visita vem pela tag do GTM, aqui só os eventos de lead
   googleAdsId: "AW-18618322209",
   googleAdsConversao: "AW-18618322209/EC5cCPi-rMcdEKGa9K1F",  // conversão de lead da v2
   privacidade: "/privacidade.html",

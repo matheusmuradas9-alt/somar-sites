@@ -1,6 +1,8 @@
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# QR Code impresso: aponta para a V3 com UTM (302, para poder trocar o destino sem reimprimir)
+RewriteRule ^qr/?$ /v3/?utm_source=qrcode&utm_medium=offline&utm_campaign=praia_v3 [R=302,L,NE]
 <IfModule mod_headers.c>
 Header always set Strict-Transport-Security "max-age=31536000"
 Header always set X-Content-Type-Options "nosniff"

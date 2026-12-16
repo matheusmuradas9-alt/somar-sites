@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex"><!-- versão em teste em /v3/: tirar quando virar a página principal -->
 
 <!-- 1. CONFIGURAÇÃO (o único arquivo para editar) -->
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 
 <!-- fontes -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,9 +264,14 @@
           <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
           <label class="campo"><span>Onde você mora</span><select name="bairro" required data-opcoes="BAIRROS"><option value="">Escolha o bairro</option></select></label>
         </div>
+        <fieldset class="grupo"><legend>Você costuma comprar em loja física?</legend><div class="chips" data-chips="FISICA" data-nome="fisica" data-tipo="radio"></div></fieldset>
+        <div class="campos">
+          <label class="campo"><span>Você é <span class="dica">opcional</span></span><select name="genero" data-opcoes="GEN"><option value="">Escolha</option></select></label>
+          <label class="campo"><span>Sua idade <span class="dica">opcional</span></span><select name="idade" data-opcoes="IDADE"><option value="">Escolha a faixa</option></select></label>
+        </div>
         <fieldset class="grupo"><legend>Se a loja entregar, você quer delivery?</legend><div class="chips" data-chips="DELIV" data-nome="delivery" data-tipo="radio"></div></fieldset>
         <fieldset class="grupo"><legend>O que você mais busca na galeria? <span class="dica">pode marcar mais de um</span></legend><div class="chips" data-chips="BUSCA" data-nome="busca" data-tipo="checkbox"></div></fieldset>
-        <fieldset class="grupo"><legend>O que você sente falta na Olegário? <span class="dica">pode marcar mais de um</span></legend><div class="chips" data-chips="FALTA" data-nome="falta" data-tipo="checkbox"></div></fieldset>
+        <fieldset class="grupo"><legend>O que você sente falta perto de casa? <span class="dica">pode marcar mais de um</span></legend><div class="chips" data-chips="FALTA" data-nome="falta" data-tipo="checkbox"></div></fieldset>
         <label class="aceite"><input type="checkbox" name="optin"><span>Aceito receber novidades e ofertas das lojas do Praia Shopping pelo WhatsApp e por e-mail. Posso sair quando quiser. <a class="link" href="/privacidade.html" data-privacidade target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
         <label class="sr-only" aria-hidden="true">Não preencha<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <p class="form__erro" role="alert" data-erro></p>
@@ -413,6 +418,30 @@
 
 <!-- 4. COMPORTAMENTO -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="js/main.js?v=3" defer></script>
+<script src="js/main.js?v=4" defer></script>
+
+<dialog class="pop5" id="pop5" aria-labelledby="pop5t">
+  <form method="dialog" class="pop5__in" id="pop5f">
+    <p class="pop5__selo">5% de desconto</p>
+    <h3 id="pop5t">Duas perguntas e o desconto é seu</h3>
+    <p class="pop5__txt">Responda e ganhe 5% nas lojas participantes até 31 de dezembro, somando com as promoções da loja. As condições de cada loja chegam pelo WhatsApp.</p>
+    <fieldset class="grupo"><legend>Você já veio ao Praia Shopping?</legend><div class="chips" data-chips="VEIO" data-nome="ja_veio" data-tipo="radio"></div></fieldset>
+    <label class="campo"><span>Em qual loja você já compra ou quer comprar?</span><select name="loja_preferida" data-opcoes="LOJAS_POP"><option value="">Escolha a loja</option></select></label>
+    <div class="pop5__acoes">
+      <button class="btn" type="submit" value="sim">Quero meus 5%<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
+      <button class="link pop5__pular" type="submit" value="nao">Agora não</button>
+    </div>
+  </form>
+</dialog>
+<style>
+.pop5{border:0;border-radius:20px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.pop5::backdrop{background:rgba(10,20,30,.55)}
+.pop5__in{padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.pop5__in h3{margin:0;font-size:1.35rem;line-height:1.2}
+.pop5__selo{margin:0;align-self:flex-start;background:#c8102e;color:#fff;font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:99px;letter-spacing:.02em}
+.pop5__txt{margin:0;font-size:.95rem;opacity:.85}
+.pop5__acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pop5__pular{background:none;border:0;cursor:pointer;font:inherit;text-decoration:underline;padding:6px 0}
+</style>
 </body>
 </html>
