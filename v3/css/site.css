@@ -354,3 +354,10 @@ body.admin-bar .somar .nav { top: 32px; }
 .consent div { display: flex; gap: var(--e-2); }
 .consent .pilula { background: transparent; color: var(--tinta-inv); border-color: var(--linha-escura); min-height: 40px; }
 .consent .pilula--sim { background: var(--roxo); border-color: var(--roxo); }
+
+/* 5% de desconto no formulário · perfil do Instagram sem link */
+.form__selo { display: flex; align-items: center; gap: var(--e-3); margin: 0 0 var(--e-4); padding: 10px 14px; border-radius: var(--raio-2); background: var(--grad-ia); color: var(--branco); font-weight: 600; font-size: .95rem; line-height: 1.3; }
+.form__selo b { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
+.perfil__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--branco); }
+.insta .post, .insta .perfil { cursor: default; }
+.insta .post:hover img { transform: none; }
