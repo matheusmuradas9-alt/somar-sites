@@ -397,8 +397,8 @@
         var dsc = CFG.desconto || {}, ptx = document.querySelector("[data-pop5-txt]");
         if (ptx) {
           var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
-          ptx.textContent = "Responda e ganhe 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas participantes") +
-            " até " + (dsc.validade || "31 de dezembro") + ", somando com as promoções da loja. As condições " + (ls.length === 1 ? "chegam" : "de cada loja chegam") + " pelo WhatsApp.";
+          ptx.textContent = "Responda e ganhe 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas selecionadas") +
+            " até " + (dsc.validade || "31 de dezembro") + ", somando com as promoções da loja. Consulte " + (quais ? "as condições" : "quais lojas participam") + " pelo WhatsApp ou na administração do Praia Shopping.";
         }
         var pf = document.getElementById("pop5f");
         pf.onsubmit = function (ev2) {

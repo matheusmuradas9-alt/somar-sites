@@ -120,7 +120,7 @@ window.PRAIA_CONFIG = {
      ativo: false desliga o pop-up (a pessoa vai direto para o WhatsApp).
      lojas: nomes das lojas que topam o desconto, ex.: ["Equality", "Zoke"].
      Com a lista preenchida, o pop-up mostra os nomes e só oferece essas lojas.
-     Vazia, mostra "lojas participantes" sem nomes.                       */
+     Vazia, mostra "lojas selecionadas" e manda consultar no WhatsApp ou na administração.                       */
   desconto: {
     ativo: true,
     validade: "31 de dezembro",
