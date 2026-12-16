@@ -101,7 +101,7 @@ window.PRAIA_CONFIG = {
   whatsConsumidor: "5521959139064",
   /* Página de obrigado do formulário de novidades (depois dela, o WhatsApp abre sozinho).
      "" desliga e volta a ir direto para o WhatsApp.                    */
-  paginaObrigado: "obrigado/",
+  paginaObrigado: "/v3/obrigado/",
   segundosAteWhats: 6,
   mensagemDesconto: "Oi! Preenchi o formulário do Praia Shopping e quero usar meus 5% de desconto. Quais lojas participam?",
   mensagemConsumidor: "Oi! Vim pela página do Praia Shopping e quero conhecer as lojas.",
@@ -118,7 +118,7 @@ window.PRAIA_CONFIG = {
      Pasta das fotos. Deixe "img/" no site da Hostinger (pasta dist).
      No Elementor: suba as fotos em Mídia e cole aqui a pasta,
      ex.: "https://praiashoppingbarra.com.br/wp-content/uploads/2026/12/"  */
-  baseImagens: "img/",
+  baseImagens: "/v3/img/",
 
   /* ---------------- 8. EFEITOS E NOTAS ---------------- */
   /* ---------------- DESCONTO DE 5% (pop-up após o formulário de novidades) ----------------
