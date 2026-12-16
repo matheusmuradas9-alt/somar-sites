@@ -99,6 +99,11 @@ window.PRAIA_CONFIG = {
   crmProjeto: "032a002cfa2348fda9d38cb34fc2d6a9a8f6f0f4b44345648bfa1c129b88ac83",
   /* WhatsApp de quem quer conhecer as lojas (mesmo número; o robô separa pelo formulário). */
   whatsConsumidor: "5521959139064",
+  /* Página de obrigado do formulário de novidades (depois dela, o WhatsApp abre sozinho).
+     "" desliga e volta a ir direto para o WhatsApp.                    */
+  paginaObrigado: "obrigado/",
+  segundosAteWhats: 6,
+  mensagemDesconto: "Oi! Preenchi o formulário do Praia Shopping e quero usar meus 5% de desconto. Quais lojas participam?",
   mensagemConsumidor: "Oi! Vim pela página do Praia Shopping e quero conhecer as lojas.",
   metaPixelId: "2316429355804473",
   gtmId: "GTM-K7Z2FXRH",

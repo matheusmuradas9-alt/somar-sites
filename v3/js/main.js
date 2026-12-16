@@ -118,9 +118,9 @@
   });
   var IG = CFG.instagram || {};
   var igPerfil = IG.usuario ? "https://www.instagram.com/" + IG.usuario + "/" : "#";
-  $$("[data-insta-perfil]").forEach(function (a) { a.href = igPerfil; });
+  /* perfil do Instagram só como texto: a página não leva para fora */
   if (IG.usuario && $("[data-insta-usuario]")) $("[data-insta-usuario]").textContent = "@" + IG.usuario;
-  if (IG.seguidores && $("[data-insta-seg]")) $("[data-insta-seg]").textContent = IG.seguidores + " seguidores · Seguir";
+  if (IG.seguidores && $("[data-insta-seg]")) $("[data-insta-seg]").textContent = IG.seguidores + " seguidores";
 
   /* -------------------------------------------------------------------
      3. HORÁRIO AO VIVO (status "aberto agora" + dia de hoje)
@@ -212,12 +212,11 @@
   var ig = $("[data-insta]");
   if (ig && IG.posts) {
     ig.innerHTML = IG.posts.map(function (p, i) {
-      return '<a class="post" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-revela style="--i:' + i + '">' +
+      return '<div class="post" data-revela style="--i:' + i + '">' +
         '<img src="' + esc(foto(p.imagem)) + '" alt="" loading="lazy">' +
         '<span class="post__ic"><svg aria-hidden="true"><use href="#i-insta"/></svg></span>' +
-        '<span class="post__in"><span class="post__tag">' + esc(p.tag) + '</span><span class="post__titulo">' + esc(p.titulo) + '</span></span></a>';
+        '<span class="post__in"><span class="post__tag">' + esc(p.tag) + '</span><span class="post__titulo">' + esc(p.titulo) + '</span></span></div>';
     }).join("");
-    $$(".post", ig).forEach(function (a) { a.addEventListener("click", function () { rastrear("instagram", { post: a.href }); }); });
   }
 
   /* -------------------------------------------------------------------
@@ -388,17 +387,24 @@
           window.dataLayer.push({ event: "praia_mql", classe: r.classe, pontos: r.score });
         } catch (e) {}
       };
+      /* consumidor: depois do formulário vai para a página de obrigado, que leva ao WhatsApp */
+      var irObrigado = function () {
+        var dest = CFG.paginaObrigado || "";
+        if (!dest) { irWhats(); return; }
+        try { sessionStorage.setItem("praia_nome", (val(f, "nome").split(" ")[0] || "").slice(0, 40)); } catch (e) {}
+        setTimeout(function () { location.href = dest; }, 600);
+      };
       var pop = document.getElementById("pop5");
       var concluirTudo = function () {
         concluir(eid);
         if (origem !== "praia_interesse") { irWhats(); return; }
         avisarMql(pts);
-        if (!pop || typeof pop.showModal !== "function" || (CFG.desconto && CFG.desconto.ativo === false)) { irWhats(); return; }
+        if (!pop || typeof pop.showModal !== "function" || (CFG.desconto && CFG.desconto.ativo === false)) { irObrigado(); return; }
         var dsc = CFG.desconto || {}, ptx = document.querySelector("[data-pop5-txt]");
         if (ptx) {
           var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
-          ptx.textContent = "Responda e ganhe 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas selecionadas") +
-            " até " + (dsc.validade || "31 de dezembro") + ", somando com as promoções da loja. Consulte " + (quais ? "as condições" : "quais lojas participam") + " pelo WhatsApp ou na administração do Praia Shopping.";
+          ptx.textContent = "Seu desconto de 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas selecionadas") +
+            " já está liberado, até " + (dsc.validade || "31 de dezembro") + ". Se quiser, responda para a gente indicar as lojas certas para você.";
         }
         var pf = document.getElementById("pop5f");
         pf.onsubmit = function (ev2) {
@@ -412,9 +418,9 @@
             rastrear("popup_5", { origem: origem, ja_veio: resp.ja_veio, loja: resp.loja_preferida });
             if (r2.mql && !pts.mql) avisarMql(r2, "p");
           } else rastrear("popup_5_pulou", { origem: origem });
-          setTimeout(irWhats, 300);
+          setTimeout(irObrigado, 300);
         };
-        pop.addEventListener("cancel", function () { rastrear("popup_5_pulou", { origem: origem }); irWhats(); }, { once: true });
+        pop.addEventListener("cancel", function () { rastrear("popup_5_pulou", { origem: origem }); irObrigado(); }, { once: true });
         setTimeout(function () { pop.showModal(); }, 500);
       };
 
