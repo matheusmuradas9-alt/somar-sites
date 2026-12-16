@@ -252,7 +252,7 @@
     GEN: ["Mulher", "Homem", "Prefiro não dizer"],
     IDADE: ["18 a 24", "25 a 34", "35 a 44", "45 a 54", "55 a 64", "65 ou mais"],
     VEIO: ["Já comprei aqui", "Já passei, mas não comprei", "Ainda não vim"],
-    LOJAS_POP: (CFG.lojas || []).map(function (l) { return l.nome; }).concat(["Não sei o nome, mas quero conhecer", "Nenhuma por enquanto"]),
+    LOJAS_POP: ((CFG.desconto && CFG.desconto.lojas && CFG.desconto.lojas.length) ? CFG.desconto.lojas.slice() : (CFG.lojas || []).map(function (l) { return l.nome; })).concat(["Não sei o nome, mas quero conhecer", "Nenhuma por enquanto"]),
     SEG: ["Moda feminina", "Moda masculina", "Moda praia ou fitness", "Infantil", "Acessórios e semijoias", "Beleza e estética", "Serviço (conserto, costura etc.)", "Alimentação", "Tecnologia", "Outro"],
     HOJE: ["Já tenho loja física", "Só online / Instagram", "Estou começando"]
   };
@@ -393,7 +393,13 @@
         concluir(eid);
         if (origem !== "praia_interesse") { irWhats(); return; }
         avisarMql(pts);
-        if (!pop || typeof pop.showModal !== "function") { irWhats(); return; }
+        if (!pop || typeof pop.showModal !== "function" || (CFG.desconto && CFG.desconto.ativo === false)) { irWhats(); return; }
+        var dsc = CFG.desconto || {}, ptx = $("[data-pop5-txt]");
+        if (ptx) {
+          var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
+          ptx.textContent = "Responda e ganhe 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas participantes") +
+            " até " + (dsc.validade || "31 de dezembro") + ", somando com as promoções da loja. As condições " + (ls.length === 1 ? "chegam" : "de cada loja chegam") + " pelo WhatsApp.";
+        }
         var pf = $("#pop5f");
         pf.onsubmit = function (ev2) {
           var sim = ev2.submitter && ev2.submitter.value === "sim";

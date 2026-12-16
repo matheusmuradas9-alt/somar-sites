@@ -116,6 +116,17 @@ window.PRAIA_CONFIG = {
   baseImagens: "img/",
 
   /* ---------------- 8. EFEITOS E NOTAS ---------------- */
+  /* ---------------- DESCONTO DE 5% (pop-up após o formulário de novidades) ----------------
+     ativo: false desliga o pop-up (a pessoa vai direto para o WhatsApp).
+     lojas: nomes das lojas que topam o desconto, ex.: ["Equality", "Zoke"].
+     Com a lista preenchida, o pop-up mostra os nomes e só oferece essas lojas.
+     Vazia, mostra "lojas participantes" sem nomes.                       */
+  desconto: {
+    ativo: true,
+    validade: "31 de dezembro",
+    lojas: []
+  },
+
   rolagemSuave: true,      // Lenis via CDN. false para desligar.
   mostrarNotasDev: false   // painel "Notas para o Gabriel" no rodapé. false antes de publicar.
 };
