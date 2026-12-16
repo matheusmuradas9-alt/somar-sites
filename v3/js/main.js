@@ -33,7 +33,7 @@
   var consent = null;
   try { consent = localStorage.getItem(CHAVE_CONSENT); } catch (e) {}
   var pede = CFG.pedirConsentimento !== false;
-  var liberado = !pede || consent === "sim";
+  var liberado = !pede || consent !== "nao"; /* como na v2: mede por padrão; quem clica em Recusar é respeitado */
 
   window.gtag("consent", "default", {
     ad_storage: liberado ? "granted" : "denied", analytics_storage: liberado ? "granted" : "denied",
@@ -256,10 +256,10 @@
     SEG: ["Moda feminina", "Moda masculina", "Moda praia ou fitness", "Infantil", "Acessórios e semijoias", "Beleza e estética", "Serviço (conserto, costura etc.)", "Alimentação", "Tecnologia", "Outro"],
     HOJE: ["Já tenho loja física", "Só online / Instagram", "Estou começando"]
   };
-  $$("[data-opcoes]").forEach(function (sel) {
+  $$("[data-opcoes]", document.body).forEach(function (sel) {
     sel.insertAdjacentHTML("beforeend", (OP[sel.getAttribute("data-opcoes")] || []).map(function (o) { return "<option>" + esc(o) + "</option>"; }).join(""));
   });
-  $$("[data-chips]").forEach(function (box) {
+  $$("[data-chips]", document.body).forEach(function (box) {
     var nome = box.getAttribute("data-nome"), tipo = box.getAttribute("data-tipo");
     box.innerHTML = (OP[box.getAttribute("data-chips")] || []).map(function (o) {
       return '<label><input type="' + tipo + '" name="' + esc(nome) + '" value="' + esc(o) + '"><span>' + esc(o) + "</span></label>";
@@ -388,19 +388,19 @@
           window.dataLayer.push({ event: "praia_mql", classe: r.classe, pontos: r.score });
         } catch (e) {}
       };
-      var pop = $("#pop5");
+      var pop = document.getElementById("pop5");
       var concluirTudo = function () {
         concluir(eid);
         if (origem !== "praia_interesse") { irWhats(); return; }
         avisarMql(pts);
         if (!pop || typeof pop.showModal !== "function" || (CFG.desconto && CFG.desconto.ativo === false)) { irWhats(); return; }
-        var dsc = CFG.desconto || {}, ptx = $("[data-pop5-txt]");
+        var dsc = CFG.desconto || {}, ptx = document.querySelector("[data-pop5-txt]");
         if (ptx) {
           var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
           ptx.textContent = "Responda e ganhe 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas participantes") +
             " até " + (dsc.validade || "31 de dezembro") + ", somando com as promoções da loja. As condições " + (ls.length === 1 ? "chegam" : "de cada loja chegam") + " pelo WhatsApp.";
         }
-        var pf = $("#pop5f");
+        var pf = document.getElementById("pop5f");
         pf.onsubmit = function (ev2) {
           var sim = ev2.submitter && ev2.submitter.value === "sim";
           var resp = { ja_veio: marcados(pf, "ja_veio")[0] || "", loja_preferida: val(pf, "loja_preferida") };
