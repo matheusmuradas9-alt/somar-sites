@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ShoppingCenter","name":"Praia Shopping Barra","url":"https://praiashoppingbarra.com.br/v3/","telephone":"+55 21 95913-9064","address":{"@type":"PostalAddress","streetAddress":"Av. Olegário Maciel, 484","addressLocality":"Rio de Janeiro","addressRegion":"RJ","postalCode":"22621-200","addressCountry":"BR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"17:00"}]}</script>
 
 <!-- 1. CONFIGURAÇÃO (o único arquivo para editar) -->
-<script src="js/config.js?v=6"></script>
+<script src="js/config.js?v=7"></script>
 
 <!-- fontes -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
 <!-- 2. ESTILOS (ordem obrigatória) -->
 <link rel="stylesheet" href="css/tokens.css?v=2">
 <link rel="stylesheet" href="css/base.css?v=2">
-<link rel="stylesheet" href="css/site.css?v=2">
+<link rel="stylesheet" href="css/site.css?v=3">
 
 <link rel="preload" as="image" href="img/fachada.webp">
 </head>
@@ -45,7 +45,7 @@
     <nav class="nav__links" aria-label="Seções">
       <a class="link" href="#lojas">Lojas</a>
       <a class="link" href="#como-chegar">Como chegar</a>
-      <a class="link" href="#interesse">Novidades</a>
+      <a class="link" href="#interesse">Ganhe 5%</a>
       <a class="link" href="#lojista">Abra sua loja</a>
     </nav>
     <a class="nav__cta" href="#como-chegar">Como chegar <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
@@ -62,7 +62,7 @@
       <p class="lead hero__lead">Linho, biquíni, óculos, corte de cabelo, ajuste na hora e almoço árabe na mesma calçada. A 8 minutos da praia e a 13 minutos a pé do metrô Jardim&nbsp;Oceânico.</p>
       <div class="hero__botoes">
         <a class="btn" href="#lojas">Ver as lojas<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></a>
-        <a class="btn btn--contorno" href="#interesse">Quero saber das novidades<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></a>
+        <a class="btn btn--contorno" href="#interesse">Quero meus 5% de desconto<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></a>
       </div>
     </div>
     <div class="hero__visual">
@@ -251,11 +251,11 @@
   <div class="interesse__brilho" aria-hidden="true"></div>
   <div class="cont interesse__grade">
     <div class="interesse__lado">
-      <p class="eyebrow" data-revela>Novidades das lojas</p>
-      <h2 id="interesse-titulo" data-revela style="--i:1">Conta pra gente o que você&nbsp;procura.</h2>
-      <p class="lead" data-revela style="--i:2">Com isso as lojas sabem o que trazer, e você fica sabendo primeiro quando chega novidade ou&nbsp;oferta.</p>
+      <p class="eyebrow" data-revela>5% de desconto</p>
+      <h2 id="interesse-titulo" data-revela style="--i:1">Preencha e ganhe <span class="texto-ia">5% de desconto</span> nas lojas&nbsp;selecionadas.</h2>
+      <p class="lead" data-revela style="--i:2">O desconto é só para quem preenche este formulário. Vale até 31 de dezembro e soma com as promoções da loja. Consulte as lojas participantes pelo WhatsApp ou na administração do Praia&nbsp;Shopping.</p>
       <ul class="vantagens">
-        <li data-revela style="--i:3"><svg aria-hidden="true"><use href="#i-check"/></svg>Leva menos de um minuto.</li>
+        <li data-revela style="--i:3"><svg aria-hidden="true"><use href="#i-check"/></svg>Leva menos de um minuto e libera os seus 5%.</li>
         <li data-revela style="--i:4"><svg aria-hidden="true"><use href="#i-check"/></svg>Você escolhe se quer receber mensagem.</li>
         <li data-revela style="--i:5"><svg aria-hidden="true"><use href="#i-check"/></svg>Sai da lista quando quiser.</li>
       </ul>
@@ -263,6 +263,7 @@
 
     <div>
       <form class="form" id="fc" data-form="praia_interesse" novalidate data-revela>
+        <p class="form__selo"><b>5%</b> Preencha até o fim para liberar o seu desconto</p>
         <div class="form__passo"><span>Seu perfil</span><span class="form__barra"><i data-progresso></i></span><span data-progresso-num>0%</span></div>
         <div class="campos">
           <label class="campo"><span>Nome</span><input type="text" name="nome" autocomplete="name" required></label>
@@ -281,12 +282,12 @@
         <label class="aceite"><input type="checkbox" name="optin"><span>Aceito receber novidades e ofertas das lojas do Praia Shopping pelo WhatsApp e por e-mail. Posso sair quando quiser. <a class="link" href="/privacidade.html" data-privacidade target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
         <label class="sr-only" aria-hidden="true">Não preencha<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <p class="form__erro" role="alert" data-erro></p>
-        <button class="btn" type="submit">Enviar<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
+        <button class="btn" type="submit">Quero meus 5%<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
       </form>
       <div class="feito" hidden data-feito="praia_interesse" tabindex="-1">
         <span class="feito__ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-        <h3>Recebido!</h3>
-        <p>Obrigado. As lojas vão saber o que você procura.</p>
+        <h3>Seus 5% estão garantidos!</h3>
+        <p>Só um instante, já vamos te levar para o próximo passo.</p>
       </div>
     </div>
   </div>
@@ -299,10 +300,10 @@
       <p class="eyebrow" data-revela>No Instagram</p>
       <h2 id="insta-titulo" data-revela style="--i:1">Quem conta o Praia Shopping são as nossas&nbsp;lojas.</h2>
       <p class="lead" data-revela style="--i:2">Bastidores, chegadas e vitrines da semana no&nbsp;perfil.</p>
-      <a class="perfil" href="#" data-insta-perfil target="_blank" rel="noopener" data-revela style="--i:3">
-        <span class="perfil__avatar"><span><svg aria-hidden="true" viewBox="0 0 24 16"><use href="#i-ondas"/></svg></span></span>
-        <span><b data-insta-usuario>@praiashoppingbarra</b><small data-insta-seg>8,8 mil seguidores · Seguir</small></span>
-      </a>
+      <div class="perfil" data-revela style="--i:3">
+        <span class="perfil__avatar"><img src="img/perfil-insta.webp" alt="" width="46" height="46"></span>
+        <span><b data-insta-usuario>@praiashoppingbarra</b><small data-insta-seg>8,8 mil seguidores</small></span>
+      </div>
     </div>
     <div class="insta__grade" data-insta></div>
   </div>
@@ -320,6 +321,7 @@
       <details><summary>Onde fica o Praia Shopping? <i aria-hidden="true">+</i></summary><p>Na Av. Olegário Maciel, 484, Barra da Tijuca, CEP 22621-200, entre a praia e o metrô Jardim Oceânico. <a class="link" href="#como-chegar">Ver no mapa</a>.</p></details>
       <details><summary>Dá para ir a pé do metrô? <i aria-hidden="true">+</i></summary><p>Sim. São cerca de 13 minutos a pé da estação Jardim Oceânico, da Linha 4, saindo para a Olegário. <a class="link" href="#" data-link="rotaMetro" target="_blank" rel="noopener">Abrir a rota a pé</a>.</p></details>
       <details><summary>Que tipo de loja tem lá dentro? <i aria-hidden="true">+</i></summary><p>Moda feminina, moda praia e fitness, infantil, semijoias, ótica, celulares e informática, salão, barbearia, costura e ajustes, relojoaria, purificadores de água e almoço árabe a quilo. <a class="link" href="#lojas">Ver todas as lojas</a>.</p></details>
+      <details><summary>Como ganho os 5% de desconto? <i aria-hidden="true">+</i></summary><p>Preenchendo o <a class="link" href="#interesse">formulário</a> desta página. O desconto vale nas lojas selecionadas até 31 de dezembro e é só para quem preenche. Depois do envio você vai para o nosso WhatsApp, onde também pode consultar as lojas participantes, ou é só perguntar na administração do Praia Shopping.</p></details>
       <details><summary>Como fico sabendo das ofertas? <i aria-hidden="true">+</i></summary><p>Preencha o <a class="link" href="#interesse">formulário de novidades</a> e marque que aceita receber mensagens. Você pode sair da lista quando quiser.</p></details>
       <details><summary>Como abro uma loja na galeria? <i aria-hidden="true">+</i></summary><p>Temos lojas montadas disponíveis. Deixe seu contato no <a class="link" href="#lojista">formulário para lojistas</a> ou chame a administração no WhatsApp.</p></details>
     </div>
@@ -374,7 +376,7 @@
       </div>
       <div><h4>Visite</h4><ul><li>Av. Olegário Maciel, 484</li><li>Barra da Tijuca · RJ</li><li>CEP 22621-200</li></ul></div>
       <div><h4>Horário</h4><ul><li>Seg a sex · 10h–19h</li><li>Sábado · 10h–17h</li><li>Domingo · fechado</li></ul></div>
-      <div><h4>Navegue</h4><ul><li><a class="link" href="#lojas">Lojas</a></li><li><a class="link" href="#como-chegar">Como chegar</a></li><li><a class="link" href="#lojista">Abra sua loja</a></li><li><a class="link" href="#" data-insta-perfil target="_blank" rel="noopener">Instagram</a></li><li><a class="link" href="/privacidade.html" data-privacidade>Privacidade</a></li></ul></div>
+      <div><h4>Navegue</h4><ul><li><a class="link" href="#lojas">Lojas</a></li><li><a class="link" href="#como-chegar">Como chegar</a></li><li><a class="link" href="#lojista">Abra sua loja</a></li><li>Instagram @praiashoppingbarra</li><li><a class="link" href="/privacidade.html" data-privacidade>Privacidade</a></li></ul></div>
     </div>
     <div class="rodape__base">
       <span>© <span data-ano>2026</span> Praia Shopping Barra</span>
@@ -424,23 +426,23 @@
 
 <!-- 4. COMPORTAMENTO -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="js/main.js?v=6" defer></script>
+<script src="js/main.js?v=7" defer></script>
 
-<dialog class="pop5" id="pop5" aria-labelledby="pop5t">
+<dialog class="pop5 somar" id="pop5" aria-labelledby="pop5t">
   <form method="dialog" class="pop5__in" id="pop5f">
-    <p class="pop5__selo">5% de desconto</p>
-    <h3 id="pop5t">Duas perguntas e o desconto é seu</h3>
-    <p class="pop5__txt" data-pop5-txt>Responda e ganhe 5% nas lojas selecionadas até 31 de dezembro, somando com as promoções da loja. Consulte quais lojas participam pelo WhatsApp ou na administração do Praia Shopping.</p>
+    <p class="pop5__selo">5% garantidos</p>
+    <h3 id="pop5t">Pronto! Mais duas perguntas rápidas?</h3>
+    <p class="pop5__txt" data-pop5-txt>Seu desconto de 5% nas lojas selecionadas já está liberado. Se quiser, responda para a gente indicar as lojas certas para você.</p>
     <fieldset class="grupo"><legend>Você já veio ao Praia Shopping?</legend><div class="chips" data-chips="VEIO" data-nome="ja_veio" data-tipo="radio"></div></fieldset>
     <label class="campo"><span>Em qual loja você já compra ou quer comprar?</span><select name="loja_preferida" data-opcoes="LOJAS_POP"><option value="">Escolha a loja</option></select></label>
     <div class="pop5__acoes">
-      <button class="btn" type="submit" value="sim">Quero meus 5%<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
-      <button class="link pop5__pular" type="submit" value="nao">Agora não</button>
+      <button class="btn" type="submit" value="sim">Responder e continuar<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
+      <button class="link pop5__pular" type="submit" value="nao">Pular</button>
     </div>
   </form>
 </dialog>
 <style>
-.pop5{border:0;border-radius:20px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.pop5{background:#fff;color:var(--tinta);border:0;border-radius:20px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .pop5::backdrop{background:rgba(10,20,30,.55)}
 .pop5__in{padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px}
 .pop5__in h3{margin:0;font-size:1.35rem;line-height:1.2}
