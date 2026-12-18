@@ -129,6 +129,8 @@ window.PRAIA_CONFIG = {
   desconto: {
     ativo: true,
     validade: "31 de dezembro",
+    minimo: "R$ 75",   // compra mínima; pode somar compras em mais de uma loja participante
+    regras: ["Ação por tempo limitado: vale até 31 de dezembro.", "Compra mínima de R$ 75. Pode somar compras em mais de uma loja participante.", "Um cupom por pessoa.", "Mostre o cupom na loja, com seu nome, e-mail e telefone."],
     lojas: []
   },
 

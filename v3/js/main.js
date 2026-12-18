@@ -391,7 +391,8 @@
       var irObrigado = function () {
         var dest = CFG.paginaObrigado || "";
         if (!dest) { irWhats(); return; }
-        try { sessionStorage.setItem("praia_nome", (val(f, "nome").split(" ")[0] || "").slice(0, 40)); } catch (e) {}
+        try { sessionStorage.setItem("praia_nome", (val(f, "nome").split(" ")[0] || "").slice(0, 40));
+          sessionStorage.setItem("praia_cupom", JSON.stringify({ nome: val(f, "nome").slice(0, 80), email: val(f, "email").slice(0, 120), tel: val(f, "telefone").slice(0, 30) })); } catch (e) {}
         setTimeout(function () { location.href = dest; }, 600);
       };
       var pop = document.getElementById("pop5");
@@ -404,7 +405,7 @@
         if (ptx) {
           var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
           ptx.textContent = "Seu desconto de 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas selecionadas") +
-            " já está liberado, até " + (dsc.validade || "31 de dezembro") + ". Se quiser, responda para a gente indicar as lojas certas para você.";
+            " já está liberado, até " + (dsc.validade || "31 de dezembro") + (dsc.minimo ? ", em compras a partir de " + dsc.minimo + " (pode somar lojas)" : "") + ". Um cupom por pessoa. Se quiser, responda para a gente indicar as lojas certas para você.";
         }
         var pf = document.getElementById("pop5f");
         pf.onsubmit = function (ev2) {
