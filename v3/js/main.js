@@ -539,4 +539,11 @@
     }
     requestAnimationFrame(quadro);
   })(0);
+
+  /* ?secao=lojista (anúncio de lojista): abre direto no formulário, sem perder as UTMs */
+  try {
+    var sec = new URLSearchParams(location.search).get("secao");
+    var alvo = sec && /^[a-z-]+$/.test(sec) ? document.getElementById(sec) : null;
+    if (alvo) setTimeout(function () { alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400);
+  } catch (e) {}
 })();
