@@ -1,0 +1,4 @@
+# Vídeos de campanha: liberados para o Business Suite / Google Ads buscarem o arquivo
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>
