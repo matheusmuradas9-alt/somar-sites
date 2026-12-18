@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/v3/css/site.css?v=3">
 
 <link rel="preload" as="image" href="/v3/img/fachada.webp">
+<style>.campo textarea{font:inherit;font-size:16px;color:inherit;width:100%;box-sizing:border-box;border:1px solid rgba(11,16,51,.1);border-radius:8px;padding:14px 16px;background:#f4f3fa;resize:vertical;min-height:80px;line-height:1.4}.campo textarea[aria-invalid="true"]{border-color:#d33}</style>
 </head>
 <body>
 
@@ -279,8 +280,8 @@
           <label class="campo"><span>Sua idade <span class="dica">opcional</span></span><select name="idade" data-opcoes="IDADE"><option value="">Escolha a faixa</option></select></label>
         </div>
         <fieldset class="grupo"><legend>Se a loja entregar, você quer delivery?</legend><div class="chips" data-chips="DELIV" data-nome="delivery" data-tipo="radio"></div></fieldset>
-        <fieldset class="grupo"><legend>O que você mais busca na galeria? <span class="dica">pode marcar mais de um</span></legend><div class="chips" data-chips="BUSCA" data-nome="busca" data-tipo="checkbox"></div></fieldset>
-        <fieldset class="grupo"><legend>O que você sente falta perto de casa? <span class="dica">pode marcar mais de um</span></legend><div class="chips" data-chips="FALTA" data-nome="falta" data-tipo="checkbox"></div></fieldset>
+        <label class="campo"><span>O que você mais busca na galeria?</span><textarea name="busca" rows="2" required placeholder="Ex.: moda praia, ótica, conserto de relógio"></textarea></label>
+        <label class="campo"><span>O que você sente falta perto de casa? <span class="dica">opcional</span></span><textarea name="falta" rows="2" placeholder="Ex.: costureira, assistência de celular"></textarea></label>
         <label class="aceite"><input type="checkbox" name="optin"><span>Aceito receber novidades e ofertas das lojas do Praia Shopping pelo WhatsApp e por e-mail. Posso sair quando quiser. <a class="link" href="/privacidade.html" data-privacidade target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
         <label class="sr-only" aria-hidden="true">Não preencha<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <p class="form__erro" role="alert" data-erro></p>
@@ -428,7 +429,7 @@
 
 <!-- 4. COMPORTAMENTO -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="/v3/js/main.js?v=11" defer></script>
+<script src="/v3/js/main-20261218.js?v=12" defer></script>
 
 <dialog class="pop5 somar" id="pop5" aria-labelledby="pop5t">
   <form method="dialog" class="pop5__in" id="pop5f">
