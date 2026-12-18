@@ -371,9 +371,15 @@
         ? Promise.race([fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey }, body: JSON.stringify({ p_payload: payload }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (id) { if (typeof id === "string") { try { sessionStorage.setItem("praia_lead", id); } catch (e) {} } }).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })])
         : Promise.resolve();
       try { if (window.fbq) { var nm = val(f, "nome").toLowerCase().split(" "); window.fbq("init", CFG.metaPixelId, { em: val(f, "email").toLowerCase(), ph: payload.phone.length <= 11 ? "55" + payload.phone : payload.phone, fn: nm[0] || "", ln: nm.slice(-1)[0] || "", ct: "riodejaneiro", st: "rj", country: "br" }); } } catch (e) {}
+      /* resumo do formulário que vai junto na mensagem do WhatsApp (sem e-mail/telefone) */
+      var resumoWpp = (origem === "praia_lojista"
+        ? [["Nome", val(f, "nome")], ["Segmento", val(f, "segmento")], ["Vende hoje por", marcados(f, "vende_por").join(", ")]]
+        : [["Nome", val(f, "nome")], ["Bairro", bairro], ["Procuro", busca.join(", ")]])
+        .filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ": " + x[1]; }).join("\n");
       var irWhats = function () {
         var num = String(origem === "praia_lojista" ? CFG.whatsLojista : (CFG.whatsConsumidor || CFG.whatsLojista)).replace(/\D/g, "");
         var txt = origem === "praia_lojista" ? (CFG.mensagemLojista || "") : (CFG.mensagemConsumidor || "");
+        if (resumoWpp) txt += "\n\n" + resumoWpp;
         if (!num) return;
         rastrear("whatsapp", { origem: origem, eventID: eid + "_wpp" });
         setTimeout(function () { location.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt); }, 1200);
@@ -391,7 +397,7 @@
       var irObrigado = function () {
         var dest = CFG.paginaObrigado || "";
         if (!dest) { irWhats(); return; }
-        try { sessionStorage.setItem("praia_nome", (val(f, "nome").split(" ")[0] || "").slice(0, 40));
+        try { sessionStorage.setItem("praia_nome", (val(f, "nome").split(" ")[0] || "").slice(0, 40)); sessionStorage.setItem("praia_resumo", resumoWpp.slice(0, 600));
           sessionStorage.setItem("praia_cupom", JSON.stringify({ nome: val(f, "nome").slice(0, 80), email: val(f, "email").slice(0, 120), tel: val(f, "telefone").slice(0, 30) })); } catch (e) {}
         setTimeout(function () { location.href = dest; }, 600);
       };

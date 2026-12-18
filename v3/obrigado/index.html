@@ -189,6 +189,7 @@
   var num = String(CFG.whatsConsumidor || CFG.whatsLojista || "").replace(/\D/g, "");
   var msg = CFG.mensagemDesconto || CFG.mensagemConsumidor || "";
   if (nome) msg = msg.replace(/^Oi!/, "Oi! Sou " + nome + ".");
+  try { var resumo = sessionStorage.getItem("praia_resumo") || ""; if (resumo) msg += "\n\n" + resumo; } catch (e) {}
   var link = num ? "https://wa.me/" + num + "?text=" + encodeURIComponent(msg) : "";
   var botao = document.querySelector("[data-obg-whats]");
   var conta = document.querySelector("[data-obg-conta]");
