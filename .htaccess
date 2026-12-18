@@ -8,6 +8,10 @@ RewriteRule ^v3/index\.html$ / [R=301,L]
 RewriteRule ^v2\.html$ / [R=302,L]
 # QR Code impresso: aponta para a página principal (v3) com UTM (302, para poder trocar o destino sem reimprimir)
 RewriteRule ^qr/?$ /?utm_source=qrcode&utm_medium=offline&utm_campaign=praia_v3 [R=302,L,NE]
+# Links curtos com UTM (302: dá para trocar o destino sem mexer no Instagram nem no Google)
+RewriteRule ^bio/?$ /?utm_source=instagram&utm_medium=organico&utm_campaign=bio&utm_content=link_in_bio [R=302,L,NE]
+RewriteRule ^stories/?$ /?utm_source=instagram&utm_medium=organico&utm_campaign=stories&utm_content=link_sticker [R=302,L,NE]
+RewriteRule ^google/?$ /?utm_source=google&utm_medium=organico&utm_campaign=perfil_empresa&utm_content=site_ficha [R=302,L,NE]
 <IfModule mod_headers.c>
 Header always set Strict-Transport-Security "max-age=31536000"
 Header always set X-Content-Type-Options "nosniff"
