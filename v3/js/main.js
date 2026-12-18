@@ -368,7 +368,7 @@
         email: val(f, "email"), company: val(f, "nome"), message: msgCrm, page_url: location.href.split("#")[0], extra: extra };
       ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"].forEach(function (k) { if (qs.get(k)) payload[k] = qs.get(k).slice(0, 250); });
       var crm = (CFG.crmUrl && CFG.crmKey && CFG.crmProjeto)
-        ? Promise.race([fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey }, body: JSON.stringify({ p_payload: payload }) }).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })])
+        ? Promise.race([fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey }, body: JSON.stringify({ p_payload: payload }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (id) { if (typeof id === "string") { try { sessionStorage.setItem("praia_lead", id); } catch (e) {} } }).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })])
         : Promise.resolve();
       try { if (window.fbq) { var nm = val(f, "nome").toLowerCase().split(" "); window.fbq("init", CFG.metaPixelId, { em: val(f, "email").toLowerCase(), ph: payload.phone.length <= 11 ? "55" + payload.phone : payload.phone, fn: nm[0] || "", ln: nm.slice(-1)[0] || "", ct: "riodejaneiro", st: "rj", country: "br" }); } } catch (e) {}
       var irWhats = function () {

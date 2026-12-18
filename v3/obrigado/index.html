@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0B1033">
 
-<script src="../js/config.js?v=9"></script>
+<script src="../js/config.js?v=10"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +34,7 @@
 .cupom__dados { padding: 16px; display: grid; gap: 4px; min-width: 0; }
 .cupom__dados small { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--roxo-claro); font-weight: 700; }
 .cupom__dados p { margin: 0; overflow-wrap: anywhere; }
+.cupom__cod { font-size: 1.6rem; font-weight: 800; letter-spacing: .12em; }
 .cupom__dados .cupom__sub { color: var(--tinta-inv-2); font-size: .9rem; }
 .cupom__dados .cupom__regra { color: var(--azul-claro); font-size: .8rem; margin-top: 4px; }
 .obg__regras { display: grid; gap: 6px; text-align: left; width: 100%; max-width: 460px; color: var(--tinta-inv-2); font-size: .92rem; padding-left: 1.1em; }
@@ -56,6 +57,7 @@
         <div class="cupom__pct"><b>5%</b><span>de desconto</span></div>
         <div class="cupom__dados">
           <small>Cupom · Praia Shopping Barra</small>
+          <p class="cupom__cod" data-c-cod hidden></p>
           <p data-c-nome></p>
           <p class="cupom__sub" data-c-email></p>
           <p class="cupom__sub" data-c-tel></p>
@@ -133,6 +135,14 @@
     (dsc.regras || []).forEach(function (r) { var li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
     ul.hidden = !(dsc.regras || []).length;
     q("[data-c-botoes]").hidden = false;
+    var codigo = "";
+    var lid = ""; try { lid = sessionStorage.getItem("praia_lead") || ""; } catch (e) {}
+    if (lid && CFG.crmUrl && CFG.crmKey) {
+      fetch(CFG.crmUrl.replace(/lead_ingest$/, "crm_cupom_site"), { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey }, body: JSON.stringify({ p_lead: lid }) })
+        .then(function (r) { return r.ok ? r.json() : ""; })
+        .then(function (c) { if (typeof c === "string" && /^55\d{3,4}$/.test(c)) { codigo = c; var el = q("[data-c-cod]"); el.textContent = c; el.hidden = false; } })
+        .catch(function () {});
+    }
 
     var desenhar = function () {
       var W = 1080, H = 1080, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -146,7 +156,7 @@
       x.font = "700 34px " + F; x.fillText("DE DESCONTO", W / 2, 350);
       x.textAlign = "left";
       x.setLineDash([16, 12]); x.lineWidth = 4; x.strokeStyle = "#B79CFF"; arred(70, 430, W - 140, 400, 36); x.stroke(); x.setLineDash([]);
-      linha("CUPOM · PRAIA SHOPPING BARRA", 120, 500, W - 240, 30, "700", "#B79CFF");
+      linha("CUPOM · PRAIA SHOPPING BARRA" + (codigo ? "   " + codigo : ""), 120, 500, W - 240, 30, "700", "#B79CFF");
       linha(cup.nome, 120, 580, W - 240, 52, "800", "#fff");
       linha(cup.email || "", 120, 650, W - 240, 38, "500", "#A9AECB");
       linha(cup.tel || "", 120, 710, W - 240, 38, "500", "#A9AECB");
