@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Enviando vídeo…</title></head>
+<body style="font-family:sans-serif;padding:24px">Enviando vídeo…
+<script>
+/* Ponte para subir os vídeos de campanha no Business Suite / Google Ads (o arquivo vai pelo navegador, sem servidor no meio). */
+(async function () {
+  var f = new URLSearchParams(location.search).get("f") || "";
+  if (!/^praia-lojas-v8-(9x16|1x1|16x9)\.mp4$/.test(f)) { document.body.textContent = "Arquivo inválido."; return; }
+  if (!window.opener) { document.body.textContent = "Abra esta página pelo Business Suite."; return; }
+  var b = await (await fetch(f, { cache: "no-store" })).blob();
+  ["https://business.facebook.com", "https://adsmanager.facebook.com", "https://ads.google.com"].forEach(function (o) {
+    try { window.opener.postMessage({ praiaVideo: b, nome: f }, o); } catch (e) {}
+  });
+  document.body.textContent = "Vídeo enviado (" + Math.round(b.size / 1048576) + " MB). Pode fechar.";
+  setTimeout(function () { window.close(); }, 1500);
+})();
+</script></body></html>
