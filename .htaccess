@@ -4,6 +4,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # A v3 virou a página principal: /v3/ e /v3/index.html vão para a raiz (mantém UTMs e fbclid)
 RewriteRule ^v3/?$ / [R=301,L]
 RewriteRule ^v3/index\.html$ / [R=301,L]
+# A v2 (formulário antigo de lojista e cards levando ao Instagram das lojas) saiu do ar: /v2.html vai para a raiz, mantendo UTMs e fbclid (302 para poder voltar)
+RewriteRule ^v2\.html$ / [R=302,L]
 # QR Code impresso: aponta para a página principal (v3) com UTM (302, para poder trocar o destino sem reimprimir)
 RewriteRule ^qr/?$ /?utm_source=qrcode&utm_medium=offline&utm_campaign=praia_v3 [R=302,L,NE]
 <IfModule mod_headers.c>
@@ -12,6 +14,10 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+# Página sempre conferida de novo: o navegador do Instagram não mostra versão antiga guardada
+<FilesMatch "\.html?$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
 </IfModule>
 
 <Files "lead-config.php">
