@@ -407,34 +407,12 @@ var marcados = function (f, n) {
           sessionStorage.setItem("praia_cupom", JSON.stringify({ nome: val(f, "nome").slice(0, 80), email: val(f, "email").slice(0, 120), tel: val(f, "telefone").slice(0, 30) })); } catch (e) {}
         setTimeout(function () { location.href = dest; }, 600);
       };
-      var pop = document.getElementById("pop5");
+      /* consumidor: formulário -> página de obrigado -> WhatsApp (sem pop-up no meio) */
       var concluirTudo = function () {
         concluir(eid);
         if (origem !== "praia_interesse") { irWhats(); return; }
         avisarMql(pts);
-        if (!pop || typeof pop.showModal !== "function" || (CFG.desconto && CFG.desconto.ativo === false)) { irObrigado(); return; }
-        var dsc = CFG.desconto || {}, ptx = document.querySelector("[data-pop5-txt]");
-        if (ptx) {
-          var ls = dsc.lojas || [], quais = ls.length ? (ls.length > 1 ? ls.slice(0, -1).join(", ") + " e " + ls[ls.length - 1] : ls[0]) : "";
-          ptx.textContent = "Seu desconto de 5% " + (quais ? (ls.length > 1 ? "nas lojas " : "na loja ") + quais : "nas lojas selecionadas") +
-            " já está liberado, até " + (dsc.validade || "31 de dezembro") + (dsc.minimo ? ", em compras a partir de " + dsc.minimo + " (pode somar lojas)" : "") + ". Um cupom por pessoa. Se quiser, responda para a gente indicar as lojas certas para você.";
-        }
-        var pf = document.getElementById("pop5f");
-        pf.onsubmit = function (ev2) {
-          var sim = ev2.submitter && ev2.submitter.value === "sim";
-          var resp = { ja_veio: marcados(pf, "ja_veio")[0] || "", loja_preferida: val(pf, "loja_preferida") };
-          if (sim && (resp.ja_veio || resp.loja_preferida)) {
-            var r2 = pontuar(resp), ex2 = { form: origem, pagina: "v3", ja_veio: resp.ja_veio, loja_preferida: resp.loja_preferida, desconto_5: "1",
-              score: String(r2.score), mql_consumidor: r2.classe, mql: r2.mql ? "1" : "0", temperatura_site: r2.temp };
-            if (CFG.crmUrl) fetch(CFG.crmUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.crmKey, Authorization: "Bearer " + CFG.crmKey },
-              body: JSON.stringify({ p_payload: { project_key: CFG.crmProjeto, event: "pop_5", name: payload.name, phone: payload.phone, email: payload.email, page_url: payload.page_url, extra: ex2 } }) }).catch(function () {});
-            rastrear("popup_5", { origem: origem, ja_veio: resp.ja_veio, loja: resp.loja_preferida });
-            if (r2.mql && !pts.mql) avisarMql(r2, "p");
-          } else rastrear("popup_5_pulou", { origem: origem });
-          setTimeout(irObrigado, 300);
-        };
-        pop.addEventListener("cancel", function () { rastrear("popup_5_pulou", { origem: origem }); irObrigado(); }, { once: true });
-        setTimeout(function () { pop.showModal(); }, 500);
+        irObrigado();
       };
 
       if (!CFG.webhookUrl) { crm.then(concluirTudo); return; }
