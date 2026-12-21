@@ -326,7 +326,7 @@
       <details><summary>Que tipo de loja tem lá dentro? <i aria-hidden="true">+</i></summary><p>Moda feminina, moda praia e fitness, infantil, semijoias, ótica, celulares e informática, salão, barbearia, costura e ajustes, relojoaria, purificadores de água e almoço árabe a quilo. <a class="link" href="#lojas">Ver todas as lojas</a>.</p></details>
       <details><summary>Como ganho os 5% de desconto? <i aria-hidden="true">+</i></summary><p>Preenchendo o <a class="link" href="#interesse">formulário</a> desta página. O desconto vale nas lojas selecionadas até 31 de dezembro, em compras a partir de R$&nbsp;75 (você pode somar compras em mais de uma loja), e é um cupom por pessoa, só para quem preenche. Depois do envio você baixa o cupom com seu nome, e-mail e telefone e mostra na loja; ele também chega no seu e-mail. No nosso WhatsApp você consulta as lojas participantes, ou é só perguntar na administração do Praia Shopping.</p></details>
       <details><summary>Como fico sabendo das ofertas? <i aria-hidden="true">+</i></summary><p>Preencha o <a class="link" href="#interesse">formulário de novidades</a> e marque que aceita receber mensagens. Você pode sair da lista quando quiser.</p></details>
-      <details><summary>Como abro uma loja na galeria? <i aria-hidden="true">+</i></summary><p>Temos lojas montadas disponíveis. Deixe seu contato no <a class="link" href="#lojista">formulário para lojistas</a> ou chame a administração no WhatsApp.</p></details>
+      <details><summary>Como abro uma loja na galeria? <i aria-hidden="true">+</i></summary><p>Temos lojas montadas disponíveis. Chame a <a class="link" href="#lojista">administração no WhatsApp</a>.</p></details>
     </div>
   </div>
 </section>
@@ -334,38 +334,19 @@
 <!-- ================= 8 · LOJISTA ================= -->
 <section class="secao escuro lojista" id="lojista" aria-labelledby="lojista-titulo">
   <div class="lojista__brilho" aria-hidden="true"></div>
-  <div class="cont lojista__grade">
+  <div class="cont lojista__grade" style="grid-template-columns:minmax(0,720px)">
     <div class="lojista__texto">
       <p class="eyebrow" data-revela>Para lojistas</p>
       <h2 id="lojista-titulo" data-revela style="--i:1">Quer ter a sua marca&nbsp;aqui?</h2>
-      <p class="lead" data-revela style="--i:2">Temos lojas montadas na galeria, entre a praia e o metrô. Deixe seu contato que a administração te chama no&nbsp;WhatsApp.</p>
+      <p class="lead" data-revela style="--i:2">Temos lojas montadas na galeria, entre a praia e o metrô. Chame a administração no WhatsApp e veja as lojas&nbsp;disponíveis.</p>
       <ul class="motivos">
         <li data-revela style="--i:3"><svg aria-hidden="true"><use href="#i-pino"/></svg><span><b>Entre a praia e o metrô</b><span>Na Olegário Maciel, com o movimento do Jardim Oceânico.</span></span></li>
         <li data-revela style="--i:4"><svg aria-hidden="true"><use href="#i-loja"/></svg><span><b>Lojas montadas</b><span>Espaços prontos para receber a sua marca.</span></span></li>
         <li data-revela style="--i:5"><svg aria-hidden="true"><use href="#i-relogio"/></svg><span><b>Desde 2006 no bairro</b><span>Vizinha de ateliês, ofícios e marcas que o público já conhece.</span></span></li>
       </ul>
-      <p class="whats-direto" data-revela>Prefere falar agora? <a class="link" href="#" data-whats-lojista target="_blank" rel="noopener">WhatsApp (21) 95913-9064</a></p>
+      <p data-revela><a class="btn" href="#" data-whats-lojista target="_blank" rel="noopener">Falar com a administração no WhatsApp<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></a></p>
     </div>
 
-    <div>
-      <form class="form" id="fl" data-form="praia_lojista" novalidate data-revela>
-        <div class="campos">
-          <label class="campo"><span>Seu nome e o nome da marca</span><input type="text" name="nome" required></label>
-          <label class="campo"><span>WhatsApp</span><input type="tel" name="telefone" autocomplete="tel" inputmode="tel" required></label>
-        </div>
-        <label class="campo"><span>O que você vende</span><select name="segmento" required data-opcoes="SEG"><option value="">Escolha o segmento</option></select></label>
-        <fieldset class="grupo"><legend>Hoje você vende por onde?</legend><div class="chips" data-chips="HOJE" data-nome="vende_por" data-tipo="radio"></div></fieldset>
-        <label class="sr-only" aria-hidden="true">Não preencha<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        <p class="form__erro" role="alert" data-erro></p>
-        <button class="btn" type="submit">Quero conversar<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
-      </form>
-      <div class="feito" hidden data-feito="praia_lojista" tabindex="-1">
-        <span class="feito__ic"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-        <h3>Recebido!</h3>
-        <p>A administração da galeria te chama no WhatsApp.</p>
-        <a class="btn" href="#" data-whats-lojista target="_blank" rel="noopener">Chamar agora no WhatsApp<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></a>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -396,7 +377,7 @@
         <thead><tr><th>Formulário</th><th>Campo (name)</th><th>Tipo</th><th>Obrigatório</th></tr></thead>
         <tbody data-spec></tbody>
       </table></div>
-      <p>Os dois formulários mandam JSON para o CRM SOMAR (<code>webhookUrl</code> no config.js), cada um com a sua origem: <code>praia_interesse</code> e <code>praia_lojista</code>. A ligação com o CRM só entra depois de testada no staging. No envio dispara o pixel <code>Lead</code> com <code>content_name</code> igual à origem e o evento <code>praia_lead</code> no dataLayer. Sem opt-in, o lead entra no CRM mas não recebe mensagens.</p>
+      <p>O formulário de interesse manda o lead para o CRM SOMAR (<code>crmUrl</code>) e para o <code>/lead.php</code> (aviso por e-mail), com a origem <code>praia_interesse</code>. Depois do envio a pessoa vai direto para a página de obrigado, que abre o WhatsApp. A ligação com o CRM só entra depois de testada no staging. No envio dispara o pixel <code>Lead</code> com <code>content_name</code> igual à origem e o evento <code>praia_lead</code> no dataLayer. Sem opt-in, o lead entra no CRM mas não recebe mensagens.</p>
       <p>Distâncias conforme a regra atual da v2: 8 minutos da praia e 13 minutos a pé do metrô. O post fixado do Instagram diz "4 min do metrô": alinhar antes de publicar.</p>
     </details>
   </div>
@@ -429,30 +410,7 @@
 
 <!-- 4. COMPORTAMENTO -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="/v3/js/main-20261218.js?v=12" defer></script>
+<script src="/v3/js/main-20261218.js?v=13" defer></script>
 
-<dialog class="pop5 somar" id="pop5" aria-labelledby="pop5t">
-  <form method="dialog" class="pop5__in" id="pop5f">
-    <p class="pop5__selo">5% garantidos</p>
-    <h3 id="pop5t">Pronto! Mais duas perguntas rápidas?</h3>
-    <p class="pop5__txt" data-pop5-txt>Seu desconto de 5% nas lojas selecionadas já está liberado. Se quiser, responda para a gente indicar as lojas certas para você.</p>
-    <fieldset class="grupo"><legend>Você já veio ao Praia Shopping?</legend><div class="chips" data-chips="VEIO" data-nome="ja_veio" data-tipo="radio"></div></fieldset>
-    <label class="campo"><span>Em qual loja você já compra ou quer comprar?</span><select name="loja_preferida" data-opcoes="LOJAS_POP"><option value="">Escolha a loja</option></select></label>
-    <div class="pop5__acoes">
-      <button class="btn" type="submit" value="sim">Responder e continuar<span class="btn__circ"><svg aria-hidden="true"><use href="#i-seta"/></svg></span></button>
-      <button class="link pop5__pular" type="submit" value="nao">Pular</button>
-    </div>
-  </form>
-</dialog>
-<style>
-.pop5{background:#fff;color:var(--tinta);border:0;border-radius:20px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.pop5::backdrop{background:rgba(10,20,30,.55)}
-.pop5__in{padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px}
-.pop5__in h3{margin:0;font-size:1.35rem;line-height:1.2}
-.pop5__selo{margin:0;align-self:flex-start;background:#c8102e;color:#fff;font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:99px;letter-spacing:.02em}
-.pop5__txt{margin:0;font-size:.95rem;opacity:.85}
-.pop5__acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.pop5__pular{background:none;border:0;cursor:pointer;font:inherit;text-decoration:underline;padding:6px 0}
-</style>
 </body>
 </html>
