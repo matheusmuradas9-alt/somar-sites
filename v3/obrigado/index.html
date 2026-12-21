@@ -65,17 +65,13 @@
         </div>
       </div>
       <ul class="obg__regras" data-c-regras hidden></ul>
-      <div class="obg__botoes" data-c-botoes hidden>
-        <button class="btn" type="button" data-c-baixar>Baixar cupom<span class="btn__circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span></button>
-      </div>
       <ol class="obg__passos">
         <li><span>1</span><p>Agora vamos abrir o nosso WhatsApp. Mande a mensagem que já vai pronta para saber quais lojas participam.</p></li>
-        <li><span>2</span><p>Na loja, mostre o cupom (baixado ou o que chegou no seu e-mail). O desconto soma com as promoções da loja.</p></li>
+        <li><span>2</span><p>Na loja, mostre o cupom que chegou no seu e-mail. O desconto soma com as promoções da loja.</p></li>
         <li><span>3</span><p>Dúvidas? É só perguntar na administração do Praia Shopping, na Av. Olegário Maciel, 484.</p></li>
       </ol>
-      <a class="btn" href="#" data-obg-whats>Abrir o WhatsApp agora<span class="btn__circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="btn" href="#" data-obg-whats>Se o WhatsApp não abrir, toque aqui<span class="btn__circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       <p class="obg__conta" aria-live="polite" data-obg-conta></p>
-      <a class="obg__voltar" href="/">Voltar para a página do Praia Shopping</a>
     </div>
   </div>
 </main>
@@ -134,7 +130,6 @@
     var ul = q("[data-c-regras]");
     (dsc.regras || []).forEach(function (r) { var li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
     ul.hidden = !(dsc.regras || []).length;
-    q("[data-c-botoes]").hidden = false;
     var codigo = "";
     var lid = ""; try { lid = sessionStorage.getItem("praia_lead") || ""; } catch (e) {}
     if (lid && CFG.crmUrl && CFG.crmKey) {
@@ -144,45 +139,6 @@
         .catch(function () {});
     }
 
-    var desenhar = function () {
-      var W = 1080, H = 1080, c = document.createElement("canvas"); c.width = W; c.height = H;
-      var x = c.getContext("2d"), F = '"Plus Jakarta Sans", Arial, sans-serif';
-      var arred = function (X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-      var linha = function (t, X, Y, max, tam, peso, cor) { x.font = peso + " " + tam + "px " + F; x.fillStyle = cor;
-        while (x.measureText(t).width > max && tam > 18) { tam -= 2; x.font = peso + " " + tam + "px " + F; } x.fillText(t, X, Y); };
-      x.fillStyle = "#0B1033"; x.fillRect(0, 0, W, H);
-      x.fillStyle = "#7B3FF2"; arred(70, 90, W - 140, 300, 36); x.fill();
-      x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "800 190px " + F; x.fillText("5%", W / 2, 290);
-      x.font = "700 34px " + F; x.fillText("DE DESCONTO", W / 2, 350);
-      x.textAlign = "left";
-      x.setLineDash([16, 12]); x.lineWidth = 4; x.strokeStyle = "#B79CFF"; arred(70, 430, W - 140, 400, 36); x.stroke(); x.setLineDash([]);
-      linha("CUPOM · PRAIA SHOPPING BARRA" + (codigo ? "   " + codigo : ""), 120, 500, W - 240, 30, "700", "#B79CFF");
-      linha(cup.nome, 120, 580, W - 240, 52, "800", "#fff");
-      linha(cup.email || "", 120, 650, W - 240, 38, "500", "#A9AECB");
-      linha(cup.tel || "", 120, 710, W - 240, 38, "500", "#A9AECB");
-      linha(regraCurta, 120, 785, W - 240, 30, "600", "#7FB6FF");
-      linha("Pode somar compras em mais de uma loja participante.", 70, 900, W - 140, 30, "500", "#A9AECB");
-      linha("Mostre este cupom na loja. Av. Olegário Maciel, 484 · Barra", 70, 950, W - 140, 30, "500", "#A9AECB");
-      linha("WhatsApp (21) 95913-9064 · @praiashoppingbarra", 70, 1000, W - 140, 30, "500", "#A9AECB");
-      return c;
-    };
-    q("[data-c-baixar]").addEventListener("click", function () {
-      var go = function () {
-        var c = desenhar(), nomeArq = "cupom-5-praia-shopping.png";
-        var salvar = function (blob) {
-          var url = URL.createObjectURL(blob), a = document.createElement("a");
-          a.href = url; a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        };
-        try { window.dataLayer.push({ event: "praia_cupom_baixado" }); } catch (e) {}
-        if (c.toBlob) c.toBlob(function (b) {
-          try { var arq = new File([b], nomeArq, { type: "image/png" });
-            if (navigator.canShare && navigator.canShare({ files: [arq] })) { navigator.share({ files: [arq], title: "Cupom 5% · Praia Shopping Barra" }).catch(function () { salvar(b); }); return; } } catch (e) {}
-          salvar(b);
-        }, "image/png");
-      };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
-    });
   }
 
   /* WhatsApp */
@@ -207,7 +163,6 @@
   };
   botao.addEventListener("click", function (e) { e.preventDefault(); irWhats(); });
 
-  if (temCupom) { botao.classList.add("btn--sec"); conta.textContent = ""; return; }
   var s = Math.max(0, parseInt(CFG.segundosAteWhats, 10) || 6);
   var tique = function () {
     if (foi) return;
